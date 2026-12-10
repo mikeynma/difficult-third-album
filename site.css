@@ -1,6 +1,6 @@
 @font-face { font-family: Geist; src: url(fonts/geist-400.woff2) format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: Geist; src: url(fonts/geist-600.woff2) format("woff2"); font-weight: 600 900; font-display: swap; }
-@font-face { font-family: Alfa; src: url(fonts/AlfaSlabOne-Regular.ttf) format("truetype"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: Anton; src: url(fonts/Anton-Regular.ttf) format("truetype"); font-weight: 400; font-display: swap; }
 
 /* the Sunday paper after dark: a red-top's masthead red, the game's panel gold, stage-light glows */
 :root {
@@ -17,7 +17,7 @@
   --sun: #ff4d5e;
   --red: #c8102e;
   --radius: 8px;
-  --display: Alfa, Rockwell, Georgia, serif;
+  --display: Anton, Impact, "Arial Narrow", sans-serif;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 72px; }
@@ -33,7 +33,7 @@ a { color: inherit; }
 img { max-width: 100%; height: auto; }
 .wrap { width: min(1120px, 100% - 32px); margin-inline: auto; }
 h1, h2, h3 { line-height: 1.2; margin: 0; }
-h2 { font: 400 clamp(1.5rem, 3vw, 2.1rem)/1.2 var(--display); color: var(--primary); margin-bottom: 10px; text-shadow: 2px 3px 0 #000a; }
+h2 { font: 400 clamp(1.5rem, 3vw, 2.1rem)/1.2 var(--display); color: var(--primary); margin-bottom: 10px; }
 h3 { font: 600 1.02rem/1.3 Geist, system-ui, sans-serif; color: var(--heading); margin-bottom: 6px; }
 p { margin: 0 0 12px; }
 :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 6px; }
@@ -65,7 +65,7 @@ main > section { padding: 80px 0 0; }
 /* the top of the page */
 .hero { display: grid; grid-template-columns: 1fr 1.05fr; gap: 48px; align-items: center; padding-top: 56px; }
 .hero h1 { margin: 26px 0 14px; }
-.logo { display: block; width: min(504px, 100%); image-rendering: pixelated; }
+.logo { display: block; width: min(372px, 100%); height: auto; }
 .lead { font: 400 1.45rem/1.3 var(--display); color: var(--heading); }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
 .hero-shot { margin: 0; }
@@ -78,7 +78,7 @@ main > section { padding: 80px 0 0; }
 /* the story, on a page of old parchment-dark */
 .story { display: grid; grid-template-columns: minmax(0, 760px) 1fr; gap: 40px; align-items: center; margin-top: 20px; }
 .mascot { justify-self: center; width: 128px; image-rendering: pixelated; filter: drop-shadow(0 0 40px rgb(80 255 120 / 0.3)); }
-.tale { padding: 28px 32px; border-left: 3px solid var(--red); background: linear-gradient(100deg, rgb(200 16 46 / 0.12), transparent 70%); border-radius: 0 var(--radius) var(--radius) 0; font: 1.08rem/1.7 Georgia, "Times New Roman", serif; color: #e8dcc8; }
+.tale { padding: 28px 32px; border-left: 3px solid var(--red); background: linear-gradient(100deg, rgb(200 16 46 / 0.12), transparent 70%); border-radius: 0 var(--radius) var(--radius) 0; font: 1.08rem/1.7 Geist, system-ui, sans-serif; color: #ece8f2; }
 .tale p:last-child { margin: 0; }
 .tale .punch { font: 400 1.5rem/1.3 var(--display); color: var(--primary); margin: 20px 0; }
 
@@ -168,7 +168,7 @@ a.card.link:hover { border-color: var(--primary); transform: translateY(-2px); }
 
 /* "How this was made" (made/): laid out like the Sound Lab's demo pages */
 .made-top { padding-top: 56px; }
-.made-h1 { font: 400 clamp(2rem, 5vw, 3rem)/1.1 var(--display); color: var(--primary); margin: 0 0 14px; text-shadow: 2px 3px 0 #000a; }
+.made-h1 { font: 400 clamp(2rem, 5vw, 3rem)/1.1 var(--display); color: var(--primary); margin: 0 0 14px; }
 .tech { display: block; max-width: 900px; }
 .tech-text p, .tech-text li { color: #e6dccb; }
 .tech-text ul { padding-left: 20px; }
