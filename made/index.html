@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How Difficult Third Album was made</title>
+<meta name="description" content="Three tricks behind Difficult Third Album for the ZX Spectrum Next: 80 columns of text on the tilemap over Layer 2, stage lights from the palette in 9-bit colour, and AI paintings brought into the Next's colours. The routines, MIT licensed.">
+<meta property="og:title" content="How Difficult Third Album was made">
+<meta property="og:description" content="80-column text over a painting, stage lights from the palette, and AI paintings in the Next's colours: the routines, MIT licensed.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://mikeynma.github.io/difficult-third-album/made/">
+<meta property="og:image" content="https://mikeynma.github.io/difficult-third-album/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0c0a0e">
+<link rel="icon" href="../favicon-32.png" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../" aria-label="Difficult Third Album's page"><img src="../icon.png" width="24" height="36" alt=""><span>Difficult Third Album</span></a>
+    <nav aria-label="Sections">
+      <a href="#text">Text</a><a href="#lights">Lights</a><a href="#paintings">Paintings</a><a href="#licence">Licence</a><a href="../">The game</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="wrap made-top">
+  <p class="eyebrow">How this was made</p>
+  <h1 class="made-h1">Under the bonnet</h1>
+  <p class="sub">Three of the tricks in Difficult Third Album, for anyone writing for the ZX Spectrum Next: what each is for, how it works, the routine itself, and what it has been checked in. The code shown here is MIT licensed (<a href="#licence">below</a>): take it for your own games. The game itself, its art, music and text, stays all rights reserved.</p>
+  <p class="kit"><span>Checked in</span> Everything here runs in the JNEXT emulator, and the text has been through NextZXOS in MAME too. None of it has been seen on a real Next yet, and the lights not yet in CSpect: each article says what's still to check.</p>
+</section>
+
+<section class="wrap tech">
+<div class="tech-text">
+
+<article class="trick" id="text">
+  <h2>80 columns of sharp text over a painting</h2>
+  <p class="step"><span>Wanted</span> A management game is mostly words: menus, the paper, the reviews, the group chat. Lots of them, sharp and easy to read, under a big painting that never has to be redrawn.</p>
+  <p class="step"><span>The obvious way</span> Print into Layer 2 with the painting. At 320 pixels wide an 8-pixel font gives 40 columns, and chunky ones; and every time the text changes, the painting under it has to be put back.</p>
+  <p class="step"><span>What we did</span> The tilemap: a layer of its own over Layer 2, in its 80-column mode. Its 80 columns of 8&times;8 tiles cover the same 320 Layer 2 pixels, so each tile pixel is half as wide as the painting's, and the font is sharp. Each character is two tiles, one over the other (Terminus Bold, 8&times;16), so it's four bytes in the map: a tile and an attribute, twice. Pixel 0 of every tile is see-through, so the painting shows round the letters, and clearing text is writing zeros into the map. The attribute's top four bits pick one of 16 palette banks, and each bank's colour 1 is an ink: gold for headings, white for talk, grey for the other choices.</p>
+  <figure class="pic"><a class="shot" href="../shots/week.png" data-caption="The week: a painting on Layer 2, five lines of 80-column text on the tilemap under it."><img src="../shots/week.png" width="640" height="512" loading="lazy" alt="The rehearsal room painting, and under it five lines of small sharp text: the band's numbers and the week's menu"></a><figcaption>Layer 2 holds the painting; every letter is on the tilemap.</figcaption></figure>
+  <h3>Switching it on</h3>
+  <p>One routine sets the tilemap up: 80 columns with an attribute a cell, the map and the tiles' addresses, pixel 0 see-through, the clip window, the layer order, and the 16 inks. Then the font's tiles are copied into place, and the map is cleared.</p>
+<!--src src/text.asm "; The tilemap on, over Layer 2" "; Blank D columns"-->
+<figure class="code long"><figcaption><code>src/text.asm</code> <span>The tilemap on, over Layer 2</span> <small>64 lines</small></figcaption><pre><code><span class="c">; The tilemap on, over Layer 2, its inks, the font into page 11, the map cleared.</span>
+<span class="c">; Leaves slot 3 holding page 11 and slot 7 FONT_PAGE. Clobbers AF, BC, DE, HL.</span>
+<span class="l">tm_init:</span>
+    nextreg $6B, %11000000      <span class="c">; on, 80 columns, an attribute a cell, 256 tiles</span>
+    nextreg $6E, high (TM_MAP - $4000)
+    nextreg $6F, high (TM_PATS - $4000)
+    nextreg $4C, 0              <span class="c">; pixel 0 is see-through</span>
+    nextreg $2F, 0              <span class="c">; no scroll</span>
+    nextreg $30, 0
+    nextreg $31, 0
+    nextreg $1C, %00001000      <span class="c">; the tilemap&#x27;s clip window: all of it</span>
+    nextreg $1B, 0
+    nextreg $1B, 159
+    nextreg $1B, 0
+    nextreg $1B, 255
+    nextreg $15, %00001000      <span class="c">; sprites, then the tilemap (with the ULA), then Layer 2</span>
+    nextreg $43, %00110000      <span class="c">; edit the tilemap&#x27;s first palette</span>
+    nextreg $40, 0
+    ld hl, tm_inks
+    ld c, 16
+<span class="l">.bank:</span>
+    xor a
+    nextreg $41, a              <span class="c">; (pixel 0: see-through)</span>
+    ld a, (hl)
+    inc hl
+    nextreg $41, a              <span class="c">; pixel 1: the ink</span>
+    ld b, 14
+    xor a
+<span class="l">.rest:</span>
+    nextreg $41, a
+    djnz .rest
+    dec c
+    jr nz, .bank
+    nextreg $57, FONT_PAGE
+    nextreg $53, TM_PAGE
+    ld hl, $E000
+    ld de, TM_PATS
+    ld bc, FONT_LEN
+    ldir
+    <span class="c">; fall through</span>
+
+<span class="c">; Clear all the text. Clobbers BC, DE, HL.</span>
+<span class="l">tx_clear:</span>
+    ld hl, TM_MAP
+    ld de, TM_MAP + 1
+    ld bc, TM_LINE * TM_ROWS - 1
+    ld (hl), 0                  <span class="c">; (tile 0: the top of a space)</span>
+    ldir
+    ret
+
+<span class="l">tm_inks:</span>                        <span class="c">; RRRGGGBB, by UI_ / 16</span>
+    DB $DB, $FC, $92, $49, $E4, $1C, $FF, $00, $A0, $10, 0, 0, 0, 0, 0, 0
+
+<span class="c">; HL = the map cell at column B, row C. Clobbers AF, DE.</span>
+<span class="l">tm_cell:</span>
+    ld d, c
+    ld e, TM_LINE
+    mul d, e
+    ld hl, TM_MAP
+    add hl, de
+    ld a, b
+    add a, a
+    add hl, a
+    ret</code></pre></figure>
+<!--/src-->
+  <h3>One character</h3>
+  <p>A character's tiles are its code less 32, times two (its top half, then the one under it), so the font needs no table. The ink goes into both attributes, and the pen moves on, never past column 79.</p>
+<!--src src/text.asm "; Character A at the pen in text_ink" "; Print string HL at the pen, '|'"-->
+<figure class="code"><figcaption><code>src/text.asm</code> <span>Character A at the pen in text_ink</span> <small>28 lines</small></figcaption><pre><code><span class="c">; Character A at the pen in text_ink, then the pen moves on; nothing past column 79.</span>
+<span class="c">; Clobbers AF, BC, DE, HL.</span>
+<span class="l">tx_char:</span>
+    ld bc, (tx_row)             <span class="c">; C = row, B = column</span>
+    ld d, a
+    ld a, b
+    cp TM_COLS
+    ret nc
+    inc a
+    ld (tx_col), a
+    push de
+    call tm_cell
+    pop af
+    sub 32
+    add a, a                    <span class="c">; its top tile, then the one under it</span>
+    ld c, a
+    ld a, (text_ink)
+    ld b, a
+    ld (hl), c
+    inc hl
+    ld (hl), b
+    ld de, TM_LINE - 1
+    add hl, de
+    inc c
+    ld (hl), c
+    inc hl
+    ld (hl), b
+    ret</code></pre></figure>
+<!--/src-->
+  <h3>Gotchas</h3>
+  <ul>
+    <li><b>The map and the tiles must be in bank 5:</b> the video reads the tilemap only from there. Here the map sits at <code>$4700</code>, straight after the game's state (an <code>ASSERT</code> keeps the state from growing into it), and the tiles fill page 11, bank 5's second half.</li>
+    <li><b>The clip window counts in pairs of pixels across:</b> 0 to 159 is the whole 640-pixel width.</li>
+    <li><b>Layout matters more than the font.</b> Two-column margins all round, a blank line under a heading where the lines allow, numbers right-aligned to the end of their column's heading, and the key help at the bottom right made the same text look far tidier.</li>
+  </ul>
+</article>
+
+<article class="trick" id="lights">
+  <h2>Stage lights from the palette</h2>
+  <p class="step"><span>Wanted</span> Lights that chase and flash on the beat over a painted stage: the red and amber cans, then the blue and magenta, a colour wash across the floor, a blackout when the power goes. With no extra art, and nothing redrawn.</p>
+  <p class="step"><span>The obvious way</span> Beams as sprites, or pixels repainted each beat. Either costs memory and time, and a painted beam falling across bricks and drapes is hard to draw over the top of.</p>
+  <p class="step"><span>What we did</span> The beams are painted into the picture, in colours of their own, and the palette does the rest. The painter writes a 128-byte <code>.LIT</code> file beside each stage: for each of colours 1-127, its kind: 0 as painted, 1 or 2 a light's group, 3 the stage floor's wash. On each beat (each bar in a ballad), <code>gig_lights</code> rewrites the 127 entries: the group that's lit gets a saturating add, the other group is halved, the floor takes the bar's colour, and the rest are left as painted. A blackout is 127 writes of 0.</p>
+  <figure class="pic two"><a class="shot" href="shots/lights-a.png" data-caption="One beat: the floor washed blue, the red and amber cans flared."><img src="shots/lights-a.png" width="640" height="512" loading="lazy" alt="The club stage, its floor washed purple-blue, the beams lit"></a><a class="shot" href="shots/lights-b.png" data-caption="A beat later: the same painting, the same pixels, a different palette."><img src="shots/lights-b.png" width="640" height="512" loading="lazy" alt="The same club stage a moment later, its floor washed a different colour"></a><figcaption>Two moments of the same gig: only the palette has changed.</figcaption></figure>
+<!--src src/mod_gig.asm "; N9: the painting's colours 1-127 lit" "; A = colour C (RRRGGGBB) with the adds"-->
+<figure class="code long"><figcaption><code>src/mod_gig.asm</code> <span>N9: the painting&#x27;s colours 1-127 lit</span> <small>117 lines</small></figcaption><pre><code><span class="c">; N9: the painting&#x27;s colours 1-127 lit, by gig_kind (the painting&#x27;s .LIT, paint_scenes.py&#x27;s</span>
+<span class="c">; lights()). The stage&#x27;s floor and drapes washed in the bar&#x27;s colour; the lights (two groups:</span>
+<span class="c">; red and amber, blue and magenta) chased on the beat (on the bar in a ballad), the group lit</span>
+<span class="c">; flared, the other dimmed; all dimmed in a verse with no chase; the rest as painted; out</span>
+<span class="c">; altogether while gig_black. Black stays black. Written through $44, two bytes an entry:</span>
+<span class="c">; a colour as painted keeps its ninth bit (a neutral dark grey), a lit one gets $41&#x27;s OR.</span>
+<span class="c">; Clobbers AF, BC, DE, HL.</span>
+<span class="l">gig_lights:</span>
+    ld a, (gig_tint)
+    ld e, a
+    add a, a
+    add a, e
+    ld hl, gig_tints
+    add hl, a
+    ld (gl_tint), hl
+    ld a, (gig_flash)
+    or a
+    jr z, .flare
+    ld a, (gig_flare)
+<span class="l">.flare:</span>
+    ld hl, gl_flare + 2
+    ld (hl), a                  <span class="c">; blue,</span>
+    add a, a
+    add a, a
+    dec hl
+    ld (hl), a                  <span class="c">; green,</span>
+    add a, a
+    add a, a
+    add a, a
+    dec hl
+    ld (hl), a                  <span class="c">; red</span>
+    ld c, 8                     <span class="c">; C = the group lit (8: neither), B = 1: the rest dimmed</span>
+    ld b, 0
+    ld a, (gig_song)
+    inc a
+    jr z, .set                  <span class="c">; (no song: all lit)</span>
+    ld a, (gig_bar)
+    and 8
+    jr nz, .chorus
+    inc b                       <span class="c">; (a verse)</span>
+<span class="l">.chorus:</span>
+    ld a, (gig_flashes)
+    or a
+    jr z, .set
+    ld a, (gig_bpm)
+    cp GIG_SLOW
+    ld a, (gig_beats)
+    jr nc, .chase
+    ld a, (gig_bar)
+<span class="l">.chase:</span>
+    and 1
+    inc a
+    ld c, a
+    ld b, 1
+<span class="l">.set:</span>
+    ld a, c
+    ld (gl_lit), a
+    ld a, b
+    ld (gl_off), a
+    nextreg $43, %00010000      <span class="c">; Layer 2&#x27;s palette, from 1</span>
+    nextreg $40, 1
+    ld hl, gig_base + 1
+    ld b, 127
+    ld a, (gig_black)
+    or a
+    jr z, .colour
+<span class="l">.dark:</span>
+    nextreg $41, 0
+    djnz .dark
+    ret
+<span class="l">.colour:</span>
+    ld a, (hl)
+    inc hl
+    or a
+    jr z, .put
+    ld c, a
+    push hl
+    ld de, gig_kind - gig_base - 1
+    add hl, de
+    ld a, (hl)                  <span class="c">; its kind (the painting&#x27;s .LIT): 0 as painted, 1-2 a light&#x27;s</span>
+    pop hl                      <span class="c">; group, 3 washed; bit 7 its ninth bit</span>
+    add a, a
+    jr nz, .lit
+    ld a, c                     <span class="c">; as painted: all nine bits (neutral darks: $41 can&#x27;t)</span>
+    nextreg $44, a
+    sbc a, a
+    and 1
+    jr .low
+<span class="l">.lit:</span>
+    rrca
+    ld de, (gl_tint)
+    cp 3
+    jr z, .add                  <span class="c">; (the stage&#x27;s floor and drapes: the wash)</span>
+    ld de, gl_flare
+    push hl
+    ld hl, gl_lit
+    cp (hl)
+    pop hl
+    jr z, .add                  <span class="c">; (the group lit: flared)</span>
+    ld a, (gl_off)
+    or a
+    jr z, .add
+    ld a, c                     <span class="c">; dimmed: each channel halved</span>
+    and $DA
+    rrca
+    jr .put
+<span class="l">.add:</span>
+    call gl_add
+<span class="l">.put:</span>                           <span class="c">; (lit: blue&#x27;s ninth bit the OR of the other two, as $41&#x27;s)</span>
+    nextreg $44, a
+    and 3
+    jr z, .low
+    ld a, 1
+<span class="l">.low:</span>
+    nextreg $44, a
+    djnz .colour
+    ret</code></pre></figure>
+<!--/src-->
+<!--src src/mod_gig.asm "; A = colour C (RRRGGGBB) with the adds" "; The band's pose now"-->
+<figure class="code"><figcaption><code>src/mod_gig.asm</code> <span>A = colour C (RRRGGGBB) with the adds</span> <small>34 lines</small></figcaption><pre><code><span class="c">; A = colour C (RRRGGGBB) with the adds at DE (red, green, blue, in their places), each</span>
+<span class="c">; channel saturating. Keeps BC, HL (lint: ok, swapped back). Clobbers DE.</span>
+<span class="l">gl_add:</span>
+    push bc
+    ex de, hl
+    ld a, c
+    and $E0
+    add a, (hl)
+    jr nc, .r
+    ld a, $E0
+<span class="l">.r:</span>
+    ld b, a
+    inc hl
+    ld a, c
+    and $1C
+    add a, (hl)
+    cp $20
+    jr c, .g
+    ld a, $1C
+<span class="l">.g:</span>
+    or b
+    ld b, a
+    inc hl
+    ld a, c
+    and 3
+    add a, (hl)
+    cp 4
+    jr c, .b
+    ld a, 3
+<span class="l">.b:</span>
+    or b
+    ex de, hl
+    pop bc
+    ret</code></pre></figure>
+<!--/src-->
+  <h3>Gotchas</h3>
+  <ul>
+    <li><b>Halve a colour in two instructions:</b> <code>and $DA : rrca</code>. <code>$DA</code> is <code>110 110 10</code> in RRRGGGBB, each channel's lowest bit cleared, so the rotate moves every channel down one bit without spilling into the next.</li>
+    <li><b>Write 9-bit colour, through nextreg <code>$44</code>.</b> An 8-bit write through <code>$41</code> makes the ninth bit (blue's lowest) from the other two blue bits, so a neutral dark grey like <code>$49</code> comes out faintly blue, and the stage's darks went grey-violet. Through <code>$44</code>, two bytes an entry, the painted colours keep their true ninth bit, which the painter stores in bit 7 of the kind.</li>
+    <li><b>Take the kinds from the painter, not from the hue.</b> Sorting the colours on the fly (red is warm, blue is cool) made red walls and amps chase with the lights. The painter knows which pixels are beams, and gives each colour the material most of its pixels are.</li>
+    <li><b>A screenshot isn't the beam.</b> JNEXT's pictures show the palette at one moment, not as the beam drew it down the frame, so when in the frame the 127 writes land is still to be checked in CSpect and on a real Next.</li>
+  </ul>
+</article>
+
+<article class="trick" id="paintings">
+  <h2>AI paintings into 256 colours</h2>
+  <p class="step"><span>Wanted</span> Big painted scenes in one style (the pub, the club, the arena), made with Google's Gemini image model (Nano Banana), in the Next's colours, with the band and the crowd standing in the right places and the lights still working.</p>
+  <p class="step"><span>The obvious way</span> Shrink the picture and reduce its colours. But an AI "pixel art" picture isn't on a whole-number grid (1,344 pixels across for about 320 cells, 4.2 each), so a plain shrink blends neighbouring cells into mush. And snapping each channel to the Next's 3 bits on its own shifts hues: a near-black brown becomes a deep red.</p>
+  <p class="step"><span>What we did</span> Read the picture on its own grid: each cell's middle, the median of a small square, at whichever offset makes the cells flattest. Lift the darks a little, so the bricks and drapes keep their shading. Then snap every pixel to the nearest of the 512 RGB333 colours in Oklab, a colour space where distance matches what the eye sees, with the colour (chroma) weighted up so a colour keeps its hue before its lightness. A light ordered dither, fading out in the darks, and the rarest colours merged into their nearest if there are too many. The beams are painted back in with indices of their own, marked for the lights.</p>
+  <figure class="pic two"><a class="shot" href="shots/arena-source.jpg" data-caption="Gemini's painting of the arena, as it came: 1,344 by 756 pixels in millions of colours."><img src="shots/arena-source.jpg" width="640" height="360" loading="lazy" alt="A painted arena stage with a lighting truss, black drapes, speaker stacks and a wooden floor, in smooth full colour"></a><a class="shot" href="shots/arena-game.png" data-caption="The same arena in the game: 320 by 176, 256 colours from the Next's 512, the beams painted in for the lights."><img src="shots/arena-game.png" width="640" height="352" loading="lazy" alt="The same arena as pixel art in fewer colours, with coloured beams falling from the truss onto the stage"></a><figcaption>Before and after: the source, and the stage in the game.</figcaption></figure>
+<!--src scripts/pic_import.py "def sample(" "def source("-->
+<figure class="code"><figcaption><code>scripts/pic_import.py</code> <span>def sample</span> <small>16 lines</small></figcaption><pre><code>def sample(path, w=W, h=180):
+    &quot;&quot;&quot;The source read on its own pixel grid: each cell&#x27;s middle, the median, at the flattest phase.&quot;&quot;&quot;
+    a = np.asarray(Image.open(path).convert(&quot;RGB&quot;)).astype(np.float32)
+    sh, sw, _ = a.shape
+    sx, sy = sw / w, sh / h
+    r = max(1, int(sx / 4))
+    best = None
+    for ox in np.arange(0, sx, 0.4):
+        for oy in np.arange(0, sy, 0.4):
+            xs = np.clip((ox + (np.arange(w) + 0.5) * sx).astype(int)[None, :] + np.arange(-r, r + 1)[:, None], 0, sw - 1)
+            ys = np.clip((oy + (np.arange(h) + 0.5) * sy).astype(int)[None, :] + np.arange(-r, r + 1)[:, None], 0, sh - 1)
+            cell = np.stack([a[y][:, x] for y in ys for x in xs])
+            spread = cell.std(axis=0).mean()
+            if best is None or spread &lt; best[0]:
+                best = (spread, np.median(cell, axis=0))
+    return best[1]</code></pre></figure>
+<!--/src-->
+<!--src scripts/pic_import.py "def oklab(" "def rgb8("-->
+<figure class="code"><figcaption><code>scripts/pic_import.py</code> <span>def oklab</span> <small>26 lines</small></figcaption><pre><code>def oklab(rgb, chroma=None):
+    &quot;&quot;&quot;Oklab, its a and b scaled by `chroma`: snapping to RGB333 then keeps a colour&#x27;s hue before its
+    lightness (a near-black brown goes to grey, not to the saturated (1,0,0) that&#x27;s nearer in L).&quot;&quot;&quot;
+    c = np.asarray(rgb, np.float32) / 255
+    c = np.where(c &lt;= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+    lms = c @ np.array([[0.4122214708, 0.2119034982, 0.0883024619], [0.5363325363, 0.6806995451, 0.2817188376],
+                        [0.0514459929, 0.1073969566, 0.6299787005]], np.float32)
+    lms = np.cbrt(lms)
+    return lms @ np.array([[0.2104542553, 1.9779984951, 0.0259040371], [0.7936177850, -2.4285922050, 0.7827717662],
+                           [-0.0040720468, 0.4505937099, -0.8086757660]], np.float32) * np.array([1, chroma or CHROMA, chroma or CHROMA], np.float32)
+
+
+ALL333 = np.array([(r, g, b) for r in range(8) for g in range(8) for b in range(8)])
+LABS = {}
+
+
+def snap(px, cands=ALL333):
+    &quot;&quot;&quot;Each colour (N,3, 0-255) to its nearest of `cands` (RGB333) by Oklab (per-channel rounding shifts hues).&quot;&quot;&quot;
+    key = (len(cands), CHROMA)
+    if key not in LABS:
+        LABS[key] = oklab(cands * 255 / 7)
+    lab = oklab(np.clip(px, 0, 255))
+    out = np.empty(len(px), int)
+    for i in range(0, len(px), 4096):
+        out[i:i + 4096] = ((lab[i:i + 4096, None, :] - LABS[key][None]) ** 2).sum(axis=2).argmin(axis=1)
+    return cands[out]</code></pre></figure>
+<!--/src-->
+<!--src scripts/pic_import.py "def quantise(" "# ------"-->
+<figure class="code"><figcaption><code>scripts/pic_import.py</code> <span>def quantise</span> <small>21 lines</small></figcaption><pre><code>def quantise(px, n, dither=0.0, bay=None, cands=ALL333):
+    &quot;&quot;&quot;px (N,3) 0-255 -&gt; (palette of RGB333 tuples, each pixel&#x27;s palette index), at most n colours.
+    Each pixel snapped to RGB333 (with an ordered dither of `dither` of a level: 0 none, 1 full);
+    while there are too many, the rarest colour goes, its pixels to the nearest left (Oklab). The 3-bit
+    grid is the real limit: a dark AI painting may hold only 60-70 RGB333 colours in all.&quot;&quot;&quot;
+    if len(px) == 0:
+        return [], np.zeros(0, int)
+    off = 0.5 + dither * (bay[:, None] - 0.5) if dither else 0.5
+    q = snap(px + (off - 0.5) * 255 / 7, cands)
+    pal, inv, cnt = np.unique(q, axis=0, return_inverse=True, return_counts=True)
+    inv = inv.ravel()
+    alive = list(range(len(pal)))
+    lab = oklab(np.array([rgb8(c) for c in pal]))
+    while len(alive) &gt; n:
+        j = min(alive, key=lambda i: cnt[i])
+        alive.remove(j)
+        to = min(alive, key=lambda i: ((lab[i] - lab[j]) ** 2).sum())
+        inv[inv == j], cnt[to] = to, cnt[to] + cnt[j]
+    lut = np.zeros(len(pal), int)
+    lut[alive] = np.arange(len(alive))
+    return [tuple(int(v) for v in pal[i]) for i in alive], lut[inv]</code></pre></figure>
+<!--/src-->
+  <h3>Gotchas</h3>
+  <ul>
+    <li><b>The 3-bit grid is the real limit, not the 256 slots.</b> A dark painting holds only 50-73 distinct RGB333 colours, so lifting the darks before snapping matters more than any clever palette choice.</li>
+    <li><b>Nothing may read as a brand or as letters.</b> Image models love a logo on an amp: the plates are painted flat, and the poster's paper is flattened because the game prints the night's act and price on it.</li>
+    <li><b>The stage must land where the sprites stand.</b> Each scene is cropped so its back edge, front edge and lip fall on the rows the band's marks and the crowd's rows expect.</li>
+  </ul>
+</article>
+
+<article class="trick" id="licence">
+  <h2>The licence</h2>
+  <p>The code on this page is under the MIT licence. Use it in your own games; a credit is kind.</p>
+  <pre class="licence">MIT License
+
+Copyright (c) 2026 mikeynma
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre>
+  <p class="small">Only the code shown here. The game, its paintings, portraits, music and text are all rights reserved.</p>
+</article>
+
+</div>
+</section>
+</main>
+
+<footer class="wrap foot">
+  <img src="../icon.png" width="16" height="24" alt="">
+  <div>
+    <p><a href="../">Difficult Third Album</a>, a game in development for the ZX Spectrum Next. Game design and code by mikeynma. Made with Claude. <a href="https://mikeynma.github.io/">More games for the Next</a>.</p>
+    <p class="small">The paintings are made with Google's Gemini (Nano Banana). Headings in Alfa Slab One and text in Geist, under the SIL Open Font License.</p>
+  </div>
+</footer>
+
+<dialog class="lightbox" aria-label="Screenshot">
+  <figure><div class="lb-view"><img alt=""></div><figcaption></figcaption></figure>
+  <div class="lb-zoom" role="group" aria-label="Zoom">
+    <button type="button" class="lb-out" aria-label="Zoom out">&minus;</button>
+    <button type="button" class="lb-fit" aria-label="Fit it to the screen">Fit</button>
+    <button type="button" class="lb-in" aria-label="Zoom in">+</button>
+  </div>
+  <button class="lb-btn lb-prev" type="button" aria-label="Previous picture">&lsaquo;</button>
+  <button class="lb-btn lb-next" type="button" aria-label="Next picture">&rsaquo;</button>
+  <button class="lb-btn lb-close" type="button" autofocus aria-label="Close">&times;</button>
+</dialog>
+<script src="../site.js"></script>
+</body>
+</html>
