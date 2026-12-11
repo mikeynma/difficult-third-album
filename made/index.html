@@ -32,7 +32,7 @@
 <section class="wrap made-top">
   <p class="eyebrow">How this was made</p>
   <h1 class="made-h1">Under the bonnet</h1>
-  <p class="sub">Three of the tricks in Difficult Third Album, for anyone writing for the ZX Spectrum Next: what each is for, how it works, the routine itself, and what it has been checked in. The code shown here is MIT licensed (<a href="#licence">below</a>): take it for your own games. The game itself, its art, music and text, stays all rights reserved.</p>
+  <p class="sub">Four of the tricks in Difficult Third Album, for anyone writing for the ZX Spectrum Next: what each is for, how it works, the routine itself, and what it has been checked in. The code shown here is MIT licensed (<a href="#licence">below</a>): take it for your own games. The game itself, its art, music and text, stays all rights reserved.</p>
   <p class="kit"><span>Checked in</span> Everything here runs in the JNEXT emulator, and the text has been through NextZXOS in MAME too. None of it has been seen on a real Next yet, and the lights not yet in CSpect: each article says what's still to check.</p>
 </section>
 
@@ -404,6 +404,114 @@ def snap(px, cands=ALL333):
     <li><b>Nothing may read as a brand or as letters.</b> Image models love a logo on an amp: the plates are painted flat, and the poster's paper is flattened because the game prints the night's act and price on it.</li>
     <li><b>The stage must land where the sprites stand.</b> Each scene is cropped so its back edge, front edge and lip fall on the rows the band's marks and the crowd's rows expect.</li>
   </ul>
+</article>
+
+<article class="trick" id="card">
+  <h2>Code past the .nex, read from the card</h2>
+  <p class="step"><span>Wanted</span> Room for one more screen's worth of code: the phone that shows a post's likes, a video's views and a single's plays. Every 8K page the <code>.nex</code> ships, up to page 95, was spoken for.</p>
+  <p class="step"><span>The obvious way</span> Ship pages past 95 in the <code>.nex</code>. But the game needs a 2MB Next, and a <code>.nex</code> that stops at page 95 loads on a 1MB machine just far enough to say so. Ship page 110 and a 1MB Next can't load it at all, so it never gets to say anything.</p>
+  <p class="step"><span>What we did</span> The phone's module is assembled into page 110 like any other, but after <code>SAVENEX CLOSE</code> has written the <code>.nex</code>, so the <code>.nex</code> doesn't carry it. A <code>SAVEBIN</code> writes the page beside the <code>.nex</code> as <code>PHONE.BIN</code>. The first time the phone is wanted, the game reads that file from the card into page 110 through slot 3, then runs it in slot 0 like any module. Each build writes its own file (the full game, the no-Pi build, a test build), because the module calls the shared code in bank 2 at that build's addresses. So the module starts with two of those addresses, and the loader checks them before running anything. A missing file, or one from another build, just means no phone: the week goes on.</p>
+  <figure class="pic"><a class="shot" href="../shots/phone.png" data-caption="The phone after a post: its code came off the card the first time it was needed."><img src="../shots/phone.png" width="640" height="512" loading="lazy" alt="A hand holding a phone showing a social media post of the band, red hearts floating up, a like count and comments"></a><figcaption>Everything on the phone's screen is drawn by the module read from the card.</figcaption></figure>
+  <h3>Saving the page beside the .nex</h3>
+  <p>At the very end of <code>main.asm</code>, after the <code>.nex</code> is closed. Then (not shown) the page is filled with zeros again, so no assembler pass can put it into a <code>.nex</code>.</p>
+<!--src src/main.asm "MMU 0, MOD_PHONE" "ORG 0                       ; then its page"-->
+<figure class="code"><figcaption><code>src/main.asm</code> <span>MMU 0, MOD_PHONE</span> <small>7 lines</small></figcaption><pre><code>    MMU 0, MOD_PHONE            <span class="c">; (N17) the phone: past page 95, so not in the .nex (docs/BUILD-PLAN.md</span>
+    ORG MOD_ENTRY               <span class="c">; section 2) but saved beside it for the card, after SAVENEX has</span>
+    INCLUDE &quot;mod_phone.asm&quot;     <span class="c">; written it,</span>
+    ASSERT $ &lt;= $2000
+    IFDEF PH_OUT
+    SAVEBIN PH_OUT, 0, ph_end
+    ENDIF</code></pre></figure>
+<!--/src-->
+  <h3>The build stamp</h3>
+  <p>The four bytes before the module's entry: two addresses in bank 2 that move whenever the shared code does.</p>
+<!--src src/mod_phone.asm "ORG MOD_ENTRY - 4" "mod_phone:"-->
+<figure class="code"><figcaption><code>src/mod_phone.asm</code> <span>ORG MOD_ENTRY - 4</span> <small>3 lines</small></figcaption><pre><code>    ORG MOD_ENTRY - 4           <span class="c">; the build it belongs to (phone_show checks it)</span>
+    DW phone_show, stack_top
+    ASSERT $ == MOD_ENTRY</code></pre></figure>
+<!--/src-->
+  <h3>Reading it in, once</h3>
+  <p><code>pages_load</code> reads a file into consecutive pages through slot 3 (the portraits use it too). <code>phone_show</code> calls it the first time, checks the stamp while the page is still in slot 3, and remembers the answer: 1 loaded, 2 never.</p>
+<!--src src/files.asm "; Read file IX into C pages" "ph_name:"-->
+<figure class="code long"><figcaption><code>src/files.asm</code> <span>Read file IX into C pages</span> <small>71 lines</small></figcaption><pre><code><span class="c">; Read file IX into C pages from page A, mapped into slot 3 in turn (the last may come up</span>
+<span class="c">; short: the file&#x27;s end). Carry set if it couldn&#x27;t be opened or read. Clobbers AF, BC, DE,</span>
+<span class="c">; HL, IX.</span>
+<span class="l">pages_load:</span>
+    push af
+    push bc
+    ld b, FA_READ
+    call file_open
+    pop bc
+    pop de                      <span class="c">; (D: the first page; the carry kept)</span>
+    ret c
+    ld a, d
+<span class="l">.page:</span>
+    nextreg $53, a
+    push af
+    push bc
+    ld ix, $6000
+    ld bc, $2000
+    ld a, (file_handle)
+    ld e, F_READ
+    call esx
+    pop bc
+    pop de                      <span class="c">; (D: the page; the carry kept)</span>
+    jr c, .shut
+    ld a, d
+    inc a
+    dec c
+    jr nz, .page
+<span class="l">.shut:</span>
+    jp file_close               <span class="c">; (keeps the carry)</span>
+
+<span class="c">; N17: the phone (mod_phone, page MOD_PHONE: past the .nex&#x27;s pages, so it&#x27;s read from the</span>
+<span class="c">; card, PH_FILE beside the .nex, the first time, and checked to be this build&#x27;s) showing</span>
+<span class="c">; scene A (PS_, wk_ph, cleared after); nothing when the card hasn&#x27;t got it. Clobbers</span>
+<span class="c">; everything but IX, IY.</span>
+<span class="c">; shortcut: two addresses stand for the build (a build that moved nothing in bank 2 passes).</span>
+<span class="l">phone_show:</span>
+    ld (wk_ph), a
+    call .show
+    xor a                       <span class="c">; (shown, or not: none till mod_media&#x27;s next)</span>
+    ld (wk_ph), a
+    ret
+<span class="l">.show:</span>
+    ld a, (ph_got)
+    dec a
+    jr z, .go
+    ret p                       <span class="c">; (2: none)</span>
+    ld a, 2
+    ld (ph_got), a
+    push ix
+    ld ix, ph_name
+    ld a, MOD_PHONE
+    ld c, 1
+    call pages_load
+    pop ix
+    ret c
+    ld hl, ($6000 + MOD_ENTRY - 4) <span class="c">; (in slot 3 still) the build it&#x27;s for: this one&#x27;s?</span>
+    ld de, phone_show
+    or a
+    sbc hl, de
+    ret nz
+    ld hl, ($6000 + MOD_ENTRY - 2)
+    ld de, stack_top
+    sbc hl, de
+    ret nz
+    ld a, 1
+    ld (ph_got), a
+<span class="l">.go:</span>
+    ld a, MOD_PHONE
+    ld hl, MOD_ENTRY
+    jp mod_far</code></pre></figure>
+<!--/src-->
+  <h3>Gotchas</h3>
+  <ul>
+    <li><b>Read the file outside slot 0.</b> NextZXOS's file calls page the ROM into slots 0 and 1, and the module runs in slot 0, so the loader and the file's name live in bank 2.</li>
+    <li><b>Every test card needs the file too:</b> the random-key walks, the MAME card, and the release zip. Without it the game runs, quietly without a phone, and a test can pass without ever reaching the code.</li>
+    <li><b>Two addresses are a cheap stamp, not a proof.</b> A build that changed bank 2 without moving either would pass. Here every build writes its own file, so it hasn't mattered.</li>
+  </ul>
+  <p class="kit"><span>Checked in</span> JNEXT, and NextZXOS in MAME (the file read from a FAT32 card image, the phone shown, the game carrying on). Not yet on a real Next.</p>
 </article>
 
 <article class="trick" id="licence">
