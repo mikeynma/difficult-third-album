@@ -90,8 +90,8 @@
   <div class="grid cards">
     <article class="card"><h3>The art, redone</h3><p>The pub, the club, the arena, the maps, the phone, the video's places and every portrait are newly painted; the other venues, the rehearsal room, the studio, Sunday's paper and the title follow in the same style.</p></article>
     <article class="card"><h3>New sprites</h3><p>The band redrawn to match the new paintings (the crowd at a quiet gig already stands on its own feet).</p></article>
-    <article class="card"><h3>More on the road</h3><p>The tour's second leg: the stage prop that goes wrong, the working men's club, the 80s weekender and the cruise.</p></article>
-    <article class="card"><h3>The telly</h3><p>Awards season, the sync and the film score.</p></article>
+    <article class="card"><h3>More on the road</h3><p>After the feature freeze: The tour's second leg: the stage prop that goes wrong, the working men's club, the 80s weekender and the cruise.</p></article>
+    <article class="card"><h3>The telly</h3><p>After the feature freeze: awards season, the sync and the film score.</p></article>
     <article class="card"><h3>On a real Next</h3><p>Played in CSpect, checked in the emulators, and played by a tester on a real Accelerated Next. Next: the Pi's sound and the gig's timing checked on real hardware.</p></article>
   </div>
 </section>
@@ -141,7 +141,7 @@
       <p>The whole game, free, on itch.io: the game itself and a music pack for each pair of genres. It's in development, so expect changes. Bugs and ideas go in the comments or the community on <a href="https://mikeynma.itch.io/difficult-third-album">its itch.io page</a>.</p>
       <p><b>What you need:</b> a ZX Spectrum Next with <b>2MB</b> of memory and the <b>Raspberry Pi accelerator</b> (an Accelerated Next). The Pi plays the songs. Without a Pi, the no-Pi build plays the whole game in silence.</p>
       <p><a class="btn" href="https://mikeynma.itch.io/difficult-third-album">Download on itch.io</a></p>
-      <p class="meta">Latest build: <!--v-->v332, 14 December 2026<!--/v-->.</p>
+      <p class="meta">Latest build: <!--v-->v335, 14 December 2026<!--/v-->.</p>
     </div>
     <ul class="files">
       <li><b>The game</b> <span class="size"><!--size:difficult-third-album.zip-->1.0 MB<!--/size--></span><br>Both builds: <code>dta.nex</code>, the full game for a 2MB Next with the Pi, and <code>dta-nopi.nex</code>, the same game played in silence for a 2MB Next without one (or CSpect). With the paintings, the faces, and the songs' catalogues. <a href="https://mikeynma.itch.io/difficult-third-album">itch.io</a></li>
@@ -153,7 +153,7 @@
       <li><b>Music: hip-hop</b> <span class="size"><!--size:difficult-third-album-music-hip-hop.zip-->128 MB<!--/size--></span> <a href="https://mikeynma.itch.io/difficult-third-album">itch.io</a></li>
     </ul>
     <ol class="steps">
-      <li><b>On the SD card:</b> copy the game's <code>dta</code> folder over, then unzip the music packs you want into the same place: each fills in <code>dta/MUSIC</code> for its genres (each pack has the title themes and gig sounds too). Pick the pack for the genre you'll play, or get them all.</li>
+      <li><b>On the SD card:</b> copy the game's <code>dta</code> folder over, then unzip the music packs you want into the same place: each fills in <code>dta/MUSIC</code> for its genres (the files every pack shares are the same, so let it overwrite them). Pick the pack for the genre you'll play, or get them all.</li>
       <li><b>Start it:</b> open the <code>dta</code> folder in the Browser and pick <code>dta.nex</code>. The Pi can take a minute to wake up, so the game looks for it for up to a minute.</li>
       <li><b>No Pi?</b> Pick <code>dta-nopi.nex</code>: everything plays, in silence, and it needs no music pack. In CSpect, give it the folder as its SD card (<code>-mmc=</code>), 2MB, and <code>-esc</code>.</li>
       <li><b>Keys:</b> a number key picks a choice; <kbd>Q</kbd> <kbd>A</kbd> <kbd>O</kbd> <kbd>P</kbd> move and <kbd>SPACE</kbd> chooses. The <a href="guide/#keys">guide</a> has the rest.</li>
@@ -193,7 +193,7 @@
         <li><b>Harder, and fairer:</b> a careful player now gets a number one about four games in ten, not five or six, and a band can go broke again. The academy pays less, nearly every big venue takes its quarter of the merch, stock costs £6 a piece, a reunion starts with 1,800 old fans, and a young band's overdraft is £1,500. A protest single no longer gets the radio's liking for a sellout.</li>
         <li><b>Safer saves:</b> two Sunday autosaves in turn, so a crash mid-save can't lose your game, and every save checks it was written. <b>Saves from earlier builds won't load</b> (they now say "older version", not "empty").</li>
         <li><b>On a real Next:</b> the game no longer forces 50 Hz, so a 60 Hz screen works (the game keeps its own time either way). At a gig with the Pi, each song waits for its take to reach the Pi instead of starting silent, and the stage no longer stutters while songs are sent. If the start check fails, any key goes back to NextZXOS.</li>
-        <li><b>The big video</b> greys out what the band can't afford.</li>
+        <li><b>The big video</b> greys out what the band can't afford (the auteur's overrun included), and the band's unlocks and Hall of Fame are written as safely as a save. With no Pi found at the start, Q goes back to NextZXOS.</li>
         <li><b>House rules:</b> with no talking to the press, Sunday's buzz now says so ("fading, no press"), and the rules page no longer shows the week's picks underneath it.</li>
       </ul>
     </article>
