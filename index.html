@@ -38,7 +38,7 @@
     <span class="badge badge-big">In development: free test build out now</span>
     <h1><img class="logo" src="logo.png" width="375" height="235" alt="Difficult Third Album"></h1>
     <p class="lead">Three albums. Then the legacy.</p>
-    <p>A music-business game for the ZX Spectrum Next. Steer a band through today's music business a week at a time: as its manager, juggling the money, the deals and four egos, or from inside it as the singer.</p>
+    <p>A music-business game for the ZX Spectrum Next. Steer a band through today's music business a week at a time: as its manager, juggling the money, the deals and four egos, or as its singer, out front on stage, with more of each gig's moments yours.</p>
     <p>Get your old 80s band back together for one more go, or start a new one in a world of TikTac and Spotifly. Every song you write is a real recording, ragged at first and tighter as you rehearse, played by the Next's Raspberry Pi.</p>
     <div class="actions">
       <a class="btn" href="#download">Download it free</a>
@@ -72,7 +72,7 @@
   <h2>What's in it now</h2>
   <p class="sub">The whole game can be played from the first rehearsal to the legacy. The art is part redone, and the tuning goes on.</p>
   <div class="grid cards">
-    <article class="card"><h3>Your band, your way</h3><p>The manager or the singer; a reunion of your old 80s band or a young one; eleven genres from rock and grunge to folk, synth-pop, death metal and hip-hop. Name the band, pick a home town and two influences, then the line-up from a pool of musicians, each with a face, a vice and an ego.</p></article>
+    <article class="card"><h3>Your band, your way</h3><p>The manager or the singer (out front, with more of each gig's moments); a reunion of your old 80s band or a young one; eleven genres from rock and grunge to folk, synth-pop, death metal and hip-hop. Name the band, pick a home town and two influences, then the line-up from a pool of musicians, each with a face, a vice and an ego.</p></article>
     <article class="card"><h3>The week and Sunday</h3><p>Three actions a week, then the week's event, then Sunday's paper: the Top 40 against 68 rival bands, Spotifly's streams, money, fans, buzz and followers, each number with what moved it. The band's group chat too, where trouble shows first. Videos from a phone clip to an auteur on a glacier, stunts, and interviews with The Scream.</p></article>
     <article class="card"><h3>Songs that really play</h3><p>550 songs, fifty a genre, made up by our own song generator, each in three takes: properly shambolic, getting there, and tight. Rehearse a song and you hear the band improve. The writing game picks its hook, chorus and title.</p></article>
     <article class="card"><h3>The gig</h3><p>A painted stage for each rung of the ladder, from the pub to the stadium, the band playing on the beat, a crowd that fills or empties, lights that chase in time, and calls to make as they come: a heckler, a power cut, a scout at the back. Before it, Terry rings to haggle, sell tickets and set the rider.</p></article>
@@ -141,7 +141,7 @@
       <p>The whole game, free, on itch.io: the game itself and a music pack for each pair of genres. It's in development, so expect changes. Bugs and ideas go in the comments or the community on <a href="https://mikeynma.itch.io/difficult-third-album">its itch.io page</a>.</p>
       <p><b>What you need:</b> a ZX Spectrum Next with <b>2MB</b> of memory and the <b>Raspberry Pi accelerator</b> (an Accelerated Next). The Pi plays the songs. Without a Pi, the no-Pi build plays the whole game in silence.</p>
       <p><a class="btn" href="https://mikeynma.itch.io/difficult-third-album">Download on itch.io</a></p>
-      <p class="meta">Latest build: <!--v-->v322, 14 December 2026<!--/v-->.</p>
+      <p class="meta">Latest build: <!--v-->v332, 14 December 2026<!--/v-->.</p>
     </div>
     <ul class="files">
       <li><b>The game</b> <span class="size"><!--size:difficult-third-album.zip-->1.0 MB<!--/size--></span><br>Both builds: <code>dta.nex</code>, the full game for a 2MB Next with the Pi, and <code>dta-nopi.nex</code>, the same game played in silence for a 2MB Next without one (or CSpect). With the paintings, the faces, and the songs' catalogues. <a href="https://mikeynma.itch.io/difficult-third-album">itch.io</a></li>
@@ -190,6 +190,10 @@
       <header><time datetime="2026-12-14">14 December 2026</time><!--new--></header>
       <ul>
         <li><b>Better looking:</b> the hand holding the phone no longer streaks down to the bottom of the screen, and the crowd at a pub or a small club now stands on the floor on proper legs and feet instead of long dark blocks.</li>
+        <li><b>Harder, and fairer:</b> a careful player now gets a number one about four games in ten, not five or six, and a band can go broke again. The academy pays less, nearly every big venue takes its quarter of the merch, stock costs £6 a piece, a reunion starts with 1,800 old fans, and a young band's overdraft is £1,500. A protest single no longer gets the radio's liking for a sellout.</li>
+        <li><b>Safer saves:</b> two Sunday autosaves in turn, so a crash mid-save can't lose your game, and every save checks it was written. <b>Saves from earlier builds won't load</b> (they now say "older version", not "empty").</li>
+        <li><b>On a real Next:</b> the game no longer forces 50 Hz, so a 60 Hz screen works (the game keeps its own time either way). At a gig with the Pi, each song waits for its take to reach the Pi instead of starting silent, and the stage no longer stutters while songs are sent. If the start check fails, any key goes back to NextZXOS.</li>
+        <li><b>The big video</b> greys out what the band can't afford.</li>
         <li><b>House rules:</b> with no talking to the press, Sunday's buzz now says so ("fading, no press"), and the rules page no longer shows the week's picks underneath it.</li>
       </ul>
     </article>
