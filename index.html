@@ -141,7 +141,7 @@
       <p>The whole game, free, on itch.io: the game itself and a music pack for each pair of genres. It's in development, so expect changes. Bugs and ideas go in the comments or the community on <a href="https://mikeynma.itch.io/difficult-third-album">its itch.io page</a>.</p>
       <p><b>What you need:</b> a ZX Spectrum Next with <b>2MB</b> of memory and the <b>Raspberry Pi accelerator</b> (an Accelerated Next). The Pi plays the songs. Without a Pi, the no-Pi build plays the whole game in silence.</p>
       <p><a class="btn" href="https://mikeynma.itch.io/difficult-third-album">Download on itch.io</a></p>
-      <p class="meta">Latest build: <!--v-->v346, 14 December 2026<!--/v-->.</p>
+      <p class="meta">Latest build: <!--v-->v353, 15 December 2026<!--/v-->.</p>
     </div>
     <ul class="files">
       <li><b>The game</b> <span class="size"><!--size:difficult-third-album.zip-->1.0 MB<!--/size--></span><br>Both builds: <code>dta.nex</code>, the full game for a 2MB Next with the Pi, and <code>dta-nopi.nex</code>, the same game played in silence for a 2MB Next without one (or CSpect). With the paintings, the faces, and the songs' catalogues. <a href="https://mikeynma.itch.io/difficult-third-album">itch.io</a></li>
@@ -187,7 +187,14 @@
   <h2>What's new</h2>
   <div class="log card">
     <article>
-      <header><time datetime="2026-12-14">14 December 2026</time><!--new--></header>
+      <header><time datetime="2026-12-15">15 December 2026</time><!--new--></header>
+      <ul>
+        <li><b>The game's memory kept safer:</b> the games you've finished, the endings you've seen, your unlocks and the Hall of Fame now live in two files written in turn, DTA1.CFG and DTA2.CFG, so a card that fails mid-write loses only the newest game. An older DTA.CFG is read once, so nothing is lost.</li>
+        <li><b>Fixed:</b> money and fans past 9,999,999 now print right, and the start's memory check can no longer mistake a 1MB Next for a 2MB one.</li>
+      </ul>
+    </article>
+    <article>
+      <header><time datetime="2026-12-14">14 December 2026</time></header>
       <ul>
         <li><b>Happier bands:</b> a gig now cheers the band up, and when someone's worn out the group chat says so on Sunday: give them a rest. Rehearsing every week without one grinds morale down, and Help now says so.</li>
         <li><b>The taxman:</b> each April he takes a quarter of whatever the band has over £50,000, and his letter says so on Sunday. A rich band stays rich, just less so.</li>
