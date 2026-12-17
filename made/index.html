@@ -419,7 +419,7 @@ def snap(px, cands=ALL333):
   <h3>Saving the page beside the .nex</h3>
   <p>At the very end of <code>main.asm</code>, after the <code>.nex</code> is closed: the phone, the quiz and its questions, saved as one file. Then the pages are filled with zeros again, so no assembler pass can put it into a <code>.nex</code>.</p>
 <!--src src/main.asm "MMU 0, MOD_PHONE" "MMU 0 n, MOD_PHONE"-->
-<figure class="code"><figcaption><code>src/main.asm</code> <span>MMU 0, MOD_PHONE</span> <small>14 lines</small></figcaption><pre><code>    MMU 0, MOD_PHONE            <span class="c">; (N17) the phone: past page 95, so not in the .nex (docs/BUILD-PLAN.md</span>
+<figure class="code"><figcaption><code>src/main.asm</code> <span>MMU 0, MOD_PHONE</span> <small>15 lines</small></figcaption><pre><code>    MMU 0, MOD_PHONE            <span class="c">; (N17) the phone: past page 95, so not in the .nex (docs/BUILD-PLAN.md</span>
     ORG MOD_ENTRY               <span class="c">; section 2) but saved beside it for the card, after SAVENEX has</span>
     INCLUDE &quot;mod_phone.asm&quot;     <span class="c">; written it,</span>
     ASSERT $ &lt;= $2000
@@ -431,6 +431,7 @@ def snap(px, cands=ALL333):
     ORG $2000
     INCLUDE &quot;quiz_recs.asm&quot;
     IFDEF PH_OUT
+    ASSERT qr_end &gt; $2000           <span class="c">; (pages_load refuses an empty last page)</span>
     SAVEDEV PH_OUT, MOD_PHONE, 0, (CARD_PAGES - 1) * $2000 + qr_end - $2000
     ENDIF</code></pre></figure>
 <!--/src-->
@@ -444,9 +445,9 @@ def snap(px, cands=ALL333):
   <h3>Reading it in, once</h3>
   <p><code>pages_load</code> reads a file into consecutive pages through slot 3 (the portraits use it too). <code>card_mods</code> calls it the first time either the phone or the quiz is wanted, checks the stamp while the page is still in slot 3, and remembers the answer: 1 loaded, 2 never.</p>
 <!--src src/files.asm "; Read file IX into C pages" "ph_name:"-->
-<figure class="code long"><figcaption><code>src/files.asm</code> <span>Read file IX into C pages</span> <small>90 lines</small></figcaption><pre><code><span class="c">; Read file IX into C pages from page A, mapped into slot 3 in turn (the last may come up</span>
-<span class="c">; short: the file&#x27;s end). Carry set if it couldn&#x27;t be opened or read. Clobbers AF, BC, DE,</span>
-<span class="c">; HL, IX.</span>
+<figure class="code long"><figcaption><code>src/files.asm</code> <span>Read file IX into C pages</span> <small>101 lines</small></figcaption><pre><code><span class="c">; Read file IX into C pages from page A, mapped into slot 3 in turn (the last may come up</span>
+<span class="c">; short: the file&#x27;s end). Carry set if it couldn&#x27;t be opened or read, or came up short before</span>
+<span class="c">; its last page (a truncated file: refused as a missing one). Clobbers AF, BC, DE, HL, IX.</span>
 <span class="l">pages_load:</span>
     push af
     push bc
@@ -465,13 +466,24 @@ def snap(px, cands=ALL333):
     ld a, (file_handle)
     ld e, F_READ
     call esx
+    ld h, b                     <span class="c">; HL = the bytes read</span>
+    ld l, c
     pop bc
     pop de                      <span class="c">; (D: the page; the carry kept)</span>
     jr c, .shut
+    ld a, h
+    or l
+    jr z, .short                <span class="c">; (none: the file&#x27;s short)</span>
+    dec c
+    jr z, .shut                 <span class="c">; (the last: any length; no carry from the or)</span>
+    ld a, h
+    cp $2000 &gt;&gt; 8               <span class="c">; (the others whole)</span>
+    jr nz, .short
     ld a, d
     inc a
-    dec c
-    jr nz, .page
+    jr .page
+<span class="l">.short:</span>
+    scf
 <span class="l">.shut:</span>
     jp file_close               <span class="c">; (keeps the carry)</span>
 
