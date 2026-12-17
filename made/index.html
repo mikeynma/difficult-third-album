@@ -328,6 +328,7 @@
   <p class="step"><span>Wanted</span> Big painted scenes in one style (the pub, the club, the arena), made with Google's Gemini image model (Nano Banana), in the Next's colours, with the band and the crowd standing in the right places and the lights still working.</p>
   <p class="step"><span>The obvious way</span> Shrink the picture and reduce its colours. But an AI "pixel art" picture isn't on a whole-number grid (1,344 pixels across for about 320 cells, 4.2 each), so a plain shrink blends neighbouring cells into mush. And snapping each channel to the Next's 3 bits on its own shifts hues: a near-black brown becomes a deep red.</p>
   <p class="step"><span>What we did</span> Read the picture on its own grid: each cell's middle, the median of a small square, at whichever offset makes the cells flattest. Lift the darks a little, so the bricks and drapes keep their shading. Then snap every pixel to the nearest of the 512 RGB333 colours in Oklab, a colour space where distance matches what the eye sees, with the colour (chroma) weighted up so a colour keeps its hue before its lightness. A light ordered dither, fading out in the darks, and the rarest colours merged into their nearest if there are too many. The beams are painted back in with indices of their own, marked for the lights.</p>
+  <p class="step"><span>Fitting the sprites</span> The band and the crowd are hardware sprites at fixed marks, the same in every hall, so the painting has to fit them. The later halls were all asked for in one layout (three lamps at the same places on the truss, a deck of the same depth), and each is moved down a few rows so the deck's front edge lands on the line the sprites stand on; then the band and crowd are drawn at their marks over it, as a check. The lights' colours are snapped only to the ones the light routine can show: it writes them through nextreg <code>$41</code>, which makes blue's ninth bit from the other two, so only four of blue's eight levels come through.</p>
   <figure class="pic two"><a class="shot" href="shots/arena-source.jpg" data-caption="Gemini's painting of the arena, as it came: 1,344 by 756 pixels in millions of colours."><img src="shots/arena-source.jpg" width="640" height="360" loading="lazy" alt="A painted arena stage with a lighting truss, black drapes, speaker stacks and a wooden floor, in smooth full colour"></a><a class="shot" href="shots/arena-game.png" data-caption="The same arena in the game: 320 by 176, 256 colours from the Next's 512, the beams painted in for the lights."><img src="shots/arena-game.png" width="640" height="352" loading="lazy" alt="The same arena as pixel art in fewer colours, with coloured beams falling from the truss onto the stage"></a><figcaption>Before and after: the source, and the stage in the game.</figcaption></figure>
 <!--src scripts/pic_import.py "def sample(" "def source("-->
 <figure class="code"><figcaption><code>scripts/pic_import.py</code> <span>def sample</span> <small>16 lines</small></figcaption><pre><code>def sample(path, w=W, h=180):
@@ -348,7 +349,7 @@
     return best[1]</code></pre></figure>
 <!--/src-->
 <!--src scripts/pic_import.py "def oklab(" "def rgb8("-->
-<figure class="code"><figcaption><code>scripts/pic_import.py</code> <span>def oklab</span> <small>26 lines</small></figcaption><pre><code>def oklab(rgb, chroma=None):
+<figure class="code"><figcaption><code>scripts/pic_import.py</code> <span>def oklab</span> <small>29 lines</small></figcaption><pre><code>def oklab(rgb, chroma=None):
     &quot;&quot;&quot;Oklab, its a and b scaled by `chroma`: snapping to RGB333 then keeps a colour&#x27;s hue before its
     lightness (a near-black brown goes to grey, not to the saturated (1,0,0) that&#x27;s nearer in L).&quot;&quot;&quot;
     c = np.asarray(rgb, np.float32) / 255
@@ -361,6 +362,9 @@
 
 
 ALL333 = np.array([(r, g, b) for r in range(8) for g in range(8) for b in range(8)])
+<span class="c"># A lit colour (a beam&#x27;s, the wash&#x27;s) is rewritten every beat through $41&#x27;s rule (mod_gig&#x27;s gig_lights:</span>
+<span class="c"># blue&#x27;s ninth bit the OR of the other two): only blue 0, 3, 5, 7 come through. The rest keep nine bits.</span>
+GIG333 = ALL333[np.isin(ALL333[:, 2], (0, 3, 5, 7))]
 LABS = {}
 
 
