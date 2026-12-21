@@ -26,7 +26,7 @@
   <div class="wrap">
     <a class="brand" href="../" aria-label="Difficult Third Album's page"><img src="../icon.png" width="24" height="36" alt=""><span>Difficult Third Album</span></a>
     <nav aria-label="Sections">
-      <a href="#text">Text</a><a href="#lights">Lights</a><a href="#paintings">Paintings</a><a href="#licence">Licence</a><a href="../">The game</a>
+      <a href="#text">Text</a><a href="#font">Lettering</a><a href="#lights">Lights</a><a href="#paintings">Paintings</a><a href="#licence">Licence</a><a href="../">The game</a>
     </nav>
   </div>
 </header>
@@ -35,7 +35,7 @@
 <section class="wrap made-top">
   <p class="eyebrow">How this was made</p>
   <h1 class="made-h1">Under the bonnet</h1>
-  <p class="sub">Four of the tricks in Difficult Third Album, for anyone writing for the ZX Spectrum Next: what each is for, how it works, the routine itself, and what it has been checked in. The code shown here is MIT licensed (<a href="#licence">below</a>): take it for your own games. The game itself, its art, music and text, stays all rights reserved.</p>
+  <p class="sub">Five of the tricks in Difficult Third Album, for anyone writing for the ZX Spectrum Next: what each is for, how it works, the routine itself, and what it has been checked in. The code shown here is MIT licensed (<a href="#licence">below</a>): take it for your own games. The game itself, its art, music and text, stays all rights reserved.</p>
   <p class="kit"><span>Checked in</span> Everything here runs in the JNEXT emulator, and the text has been through NextZXOS in MAME too. None of it has been seen on a real Next yet, and the lights not yet in CSpect: each article says what's still to check.</p>
 </section>
 
@@ -46,12 +46,12 @@
   <h2>80 columns of sharp text over a painting</h2>
   <p class="step"><span>Wanted</span> A management game is mostly words: menus, the paper, the reviews, the group chat. Lots of them, sharp and easy to read, under a big painting that never has to be redrawn.</p>
   <p class="step"><span>The obvious way</span> Print into Layer 2 with the painting. At 320 pixels wide an 8-pixel font gives 40 columns, and chunky ones; and every time the text changes, the painting under it has to be put back.</p>
-  <p class="step"><span>What we did</span> The tilemap: a layer of its own over Layer 2, in its 80-column mode. Its 80 columns of 8&times;8 tiles cover the same 320 Layer 2 pixels, so each tile pixel is half as wide as the painting's, and the font is sharp. Each character is two tiles, one over the other (Terminus Bold, 8&times;16), so it's four bytes in the map: a tile and an attribute, twice. Pixel 0 of every tile is see-through, so the painting shows round the letters, and clearing text is writing zeros into the map. The attribute's top four bits pick one of 16 palette banks, and each bank's colour 1 is an ink: gold for headings, white for talk, grey for the other choices.</p>
+  <p class="step"><span>What we did</span> The tilemap: a layer of its own over Layer 2, in its 80-column mode. Its 80 columns of 8&times;8 tiles cover the same 320 Layer 2 pixels, so each tile pixel is half as wide as the painting's, and the font is sharp. Each character is two tiles, one over the other (8&times;16, in the game's own gig-poster lettering, drawn for it), so it's four bytes in the map: a tile and an attribute, twice. Pixel 0 of every tile is see-through, so the painting shows round the letters, and clearing text is writing zeros into the map. The attribute's top four bits pick one of 16 palette banks: one bank an ink (paper-white for talk, tungsten amber for the marked choice, a faded taupe for the others), and a pixel's value picks a shade in it (<a href="#font">the next article</a>).</p>
   <figure class="pic"><a class="shot" href="../shots/week.png" data-caption="The week: a painting on Layer 2, five lines of 80-column text on the tilemap under it."><img src="../shots/week.png" width="640" height="512" loading="lazy" alt="The rehearsal room painting, and under it five lines of small sharp text: the band's numbers and the week's menu"></a><figcaption>Layer 2 holds the painting; every letter is on the tilemap.</figcaption></figure>
   <h3>Switching it on</h3>
-  <p>One routine sets the tilemap up: 80 columns with an attribute a cell, the map and the tiles' addresses, pixel 0 see-through, the clip window, the layer order, and the 16 inks. Then the font's tiles are copied into place, and the map is cleared.</p>
+  <p>One routine sets the tilemap up: 80 columns with an attribute a cell, the map and the tiles' addresses, pixel 0 see-through, the clip window and the layer order. The inks come from a table of runs the build script writes into the font's own page (a first colour, how many, then their 9-bit values), then the whole page of tiles is copied into place, and the map is cleared.</p>
 <!--src src/text.asm "; The tilemap on, over Layer 2" "; Blank D columns"-->
-<figure class="code long"><figcaption><code>src/text.asm</code> <span>The tilemap on, over Layer 2</span> <small>64 lines</small></figcaption><pre><code><span class="c">; The tilemap on, over Layer 2, its inks, the font into page 11, the map cleared.</span>
+<figure class="code long"><figcaption><code>src/text.asm</code> <span>The tilemap on, over Layer 2</span> <small>65 lines</small></figcaption><pre><code><span class="c">; The tilemap on, over Layer 2, its inks, the font into page 11, the map cleared.</span>
 <span class="c">; Leaves slot 3 holding page 11 and slot 7 FONT_PAGE. Clobbers AF, BC, DE, HL.</span>
 <span class="l">tm_init:</span>
     nextreg $6B, %11000000      <span class="c">; on, 80 columns, an attribute a cell, 256 tiles</span>
@@ -68,27 +68,31 @@
     nextreg $1B, 255
     nextreg $15, %00001000      <span class="c">; sprites, then the tilemap (with the ULA), then Layer 2</span>
     nextreg $43, %00110000      <span class="c">; edit the tilemap&#x27;s first palette</span>
-    nextreg $40, 0
-    ld hl, tm_inks
-    ld c, 16
-<span class="l">.bank:</span>
-    xor a
-    nextreg $41, a              <span class="c">; (pixel 0: see-through)</span>
+    nextreg $57, FONT_PAGE
+    ld hl, TM_INKS              <span class="c">; its runs: the first entry, how many, then their 9-bit colours</span>
+<span class="l">.run:</span>                           <span class="c">; (a pattern pixel&#x27;s value picks one: gfx.py, load_font)</span>
     ld a, (hl)
     inc hl
-    nextreg $41, a              <span class="c">; pixel 1: the ink</span>
-    ld b, 14
-    xor a
-<span class="l">.rest:</span>
-    nextreg $41, a
-    djnz .rest
-    dec c
-    jr nz, .bank
-    nextreg $57, FONT_PAGE
+    ld b, (hl)
+    inc hl
+    inc b
+    dec b
+    jr z, .inked
+    nextreg $40, a
+<span class="l">.colour:</span>
+    ld a, (hl)
+    inc hl
+    nextreg $44, a
+    ld a, (hl)
+    inc hl
+    nextreg $44, a
+    djnz .colour
+    jr .run
+<span class="l">.inked:</span>
     nextreg $53, TM_PAGE
     ld hl, $E000
     ld de, TM_PATS
-    ld bc, FONT_LEN
+    ld bc, FONT_PAGE_LEN
     ldir
     <span class="c">; fall through</span>
 
@@ -100,9 +104,6 @@
     ld (hl), 0                  <span class="c">; (tile 0: the top of a space)</span>
     ldir
     ret
-
-<span class="l">tm_inks:</span>                        <span class="c">; RRRGGGBB, by UI_ / 16</span>
-    DB $DB, $FC, $92, $49, $E4, $1C, $FF, $00, $A0, $10, 0, 0, 0, 0, 0, 0
 
 <span class="c">; HL = the map cell at column B, row C. Clobbers AF, DE.</span>
 <span class="l">tm_cell:</span>
@@ -117,9 +118,10 @@
     ret</code></pre></figure>
 <!--/src-->
   <h3>One character</h3>
-  <p>A character's tiles are its code less 32, times two (its top half, then the one under it), so the font needs no table. The ink goes into both attributes, and the pen moves on, never past column 79.</p>
+  <p>A character's tiles are its code less 32, times two (its top half, then the one under it), so the font needs no table. A letter printed in the headings' ink takes the poster capitals' tiles instead (tile 192 on). The ink goes into both attributes, and the pen moves on, never past column 79.</p>
 <!--src src/text.asm "; Character A at the pen in text_ink" "; Print string HL at the pen, '|'"-->
-<figure class="code"><figcaption><code>src/text.asm</code> <span>Character A at the pen in text_ink</span> <small>28 lines</small></figcaption><pre><code><span class="c">; Character A at the pen in text_ink, then the pen moves on; nothing past column 79.</span>
+<figure class="code long"><figcaption><code>src/text.asm</code> <span>Character A at the pen in text_ink</span> <small>43 lines</small></figcaption><pre><code><span class="c">; Character A at the pen in text_ink, then the pen moves on; nothing past column 79. In</span>
+<span class="c">; UI_HEAD, a letter is the headings&#x27; capital (HEAD_TILE): a-z print as A-Z.</span>
 <span class="c">; Clobbers AF, BC, DE, HL.</span>
 <span class="l">tx_char:</span>
     ld bc, (tx_row)             <span class="c">; C = row, B = column</span>
@@ -132,6 +134,20 @@
     push de
     call tm_cell
     pop af
+    ld e, a
+    ld a, (text_ink)
+    cp UI_HEAD
+    ld a, e
+    jr nz, .body
+    res 5, a                    <span class="c">; (a-z as A-Z)</span>
+    sub &#x27;A&#x27;
+    cp 26
+    ld c, a
+    ld a, e
+    jr nc, .body
+    ld a, c
+    add a, HEAD_TILE / 2 + 32   <span class="c">; (its two tiles from HEAD_TILE)</span>
+<span class="l">.body:</span>
     sub 32
     add a, a                    <span class="c">; its top tile, then the one under it</span>
     ld c, a
@@ -153,6 +169,82 @@
     <li><b>The map and the tiles must be in bank 5:</b> the video reads the tilemap only from there. Here the map sits at <code>$4700</code>, straight after the game's state (an <code>ASSERT</code> keeps the state from growing into it), and the tiles fill page 11, bank 5's second half.</li>
     <li><b>The clip window counts in pairs of pixels across:</b> 0 to 159 is the whole 640-pixel width.</li>
     <li><b>Layout matters more than the font.</b> Two-column margins all round, a blank line under a heading where the lines allow, numbers right-aligned to the end of their column's heading, and the key help at the bottom right made the same text look far tidier.</li>
+  </ul>
+</article>
+
+<article class="trick" id="font">
+  <h2>Gig-poster lettering, lit for nothing</h2>
+  <p class="step"><span>Wanted</span> Lettering of the game's own. Players said AI-made games all share the same typefaces, palette and style, and this one printed everything in a borrowed terminal font, yellow, grey and white on black. The game is nearly all reading, so long passages must stay easy on the eye, at 80 columns, where each letter is 8 tile pixels wide but each of those pixels is half as wide as it is tall.</p>
+  <p class="step"><span>The obvious way</span> Convert a free font. It would still be somebody else's letters, and a font made for square pixels looks thin and spidery at the tilemap's tall narrow ones.</p>
+  <p class="step"><span>What we did</span> Drew three faces for this game, by hand, on its own screens: a fanzine typewriter, a setlist in marker pen, and letterpress gig-poster type; the poster type was picked. Its letters are tall, heavy and condensed like wood type, with stems three tile pixels wide (one and a half of the painting's), which suits the narrow cells and reads well in long passages. Each letter is drawn in a text file, a dozen side by side, and a script turns the sheet into the game's glyph file.</p>
+  <figure class="pic"><a class="shot" href="shots/font-candidates.png" data-caption="The three candidates on the game's own screens, then the one picked with the look round it."><img src="shots/font-candidates.png" width="1890" height="1210" loading="lazy" alt="Five rows of the same three screens: the old font, a typewriter, a marker pen, a heavy poster type, and the poster type on a dark maroon page with orange-lit headings"></a><figcaption>Now, the three candidates, and the poster type with its look.</figcaption></figure>
+  <p><b>Then the letters are lit, for nothing.</b> The tilemap's tiles are four bits a pixel anyway, so instead of writing every inked pixel as 1, the build script writes 2 in a letter's top rows, 1 in the middle and 3 at its foot. Each ink's palette bank holds a pale, a middle and a dark shade, so every letter is lit from above, like a bulb over a page: no more memory and no more time than flat letters. Headings use the same trick with seven values, top to foot, for a split-fountain print (cream at the top through orange to brick red, as gig posters were inked). Their capitals are the same letters a row taller, in 52 tiles that were spare in the font's page. The menus' cursor, a tortoiseshell plectrum, is two tiles using values 5 to 7, the same in every bank.</p>
+  <figure class="pic"><a class="shot" href="shots/font-lit.png" data-caption="Three times as big: the split-fountain heading, the lit letters, the plectrum, the torn and taped edge."><img src="shots/font-lit.png" width="960" height="336" loading="lazy" alt="Close up: an orange-to-red heading, cream letters paler at the top, an orange plectrum, a torn pale paper edge with masking tape above"></a><figcaption>Close up: each row of a letter is its own palette entry.</figcaption></figure>
+<!--src scripts/gfx.py "# A pattern pixel's value picks" "def read_glyphs"-->
+<figure class="code"><figcaption><code>scripts/gfx.py</code> <span># A pattern pixel&#x27;s value picks</span> <small>12 lines</small></figcaption><pre><code><span class="c"># A pattern pixel&#x27;s value picks its colour in the ink&#x27;s palette bank (src/text.asm, tm_inks): the</span>
+<span class="c"># letters lit from above, &#x27;#&#x27; 2 at the top (rows 0-5), 1 in the middle, 3 at the foot (rows 10 on);</span>
+<span class="c"># &#x27;+&#x27; 4, half ink (a soft edge, a worn ribbon); the plectrum 5-7 (&#x27;o&#x27; body, &#x27;O&#x27; its light, &#x27;x&#x27; its</span>
+<span class="c"># dark); the headings&#x27; capitals 8-14 by row (a split-fountain print, top to foot) and &#x27;+&#x27; 15.</span>
+def body_value(ch, y):
+    if ch == &quot;+&quot;:
+        return 4
+    return 2 if y &lt;= 5 else 1 if y &lt;= 9 else 3
+HEAD_ROWS = [8, 8, 8, 9, 9, 10, 11, 12, 12, 13, 13, 14, 14, 14, 14, 14]
+def head_value(ch, y):
+    return 15 if ch == &quot;+&quot; else HEAD_ROWS[y]
+PICK = {&quot;o&quot;: 5, &quot;O&quot;: 6, &quot;x&quot;: 7}</code></pre></figure>
+<!--/src-->
+<!--src src/text.asm "; Character A at the pen in text_ink" "; Print string HL at the pen, '|'"-->
+<figure class="code long"><figcaption><code>src/text.asm</code> <span>Character A at the pen in text_ink</span> <small>43 lines</small></figcaption><pre><code><span class="c">; Character A at the pen in text_ink, then the pen moves on; nothing past column 79. In</span>
+<span class="c">; UI_HEAD, a letter is the headings&#x27; capital (HEAD_TILE): a-z print as A-Z.</span>
+<span class="c">; Clobbers AF, BC, DE, HL.</span>
+<span class="l">tx_char:</span>
+    ld bc, (tx_row)             <span class="c">; C = row, B = column</span>
+    ld d, a
+    ld a, b
+    cp TM_COLS
+    ret nc
+    inc a
+    ld (tx_col), a
+    push de
+    call tm_cell
+    pop af
+    ld e, a
+    ld a, (text_ink)
+    cp UI_HEAD
+    ld a, e
+    jr nz, .body
+    res 5, a                    <span class="c">; (a-z as A-Z)</span>
+    sub &#x27;A&#x27;
+    cp 26
+    ld c, a
+    ld a, e
+    jr nc, .body
+    ld a, c
+    add a, HEAD_TILE / 2 + 32   <span class="c">; (its two tiles from HEAD_TILE)</span>
+<span class="l">.body:</span>
+    sub 32
+    add a, a                    <span class="c">; its top tile, then the one under it</span>
+    ld c, a
+    ld a, (text_ink)
+    ld b, a
+    ld (hl), c
+    inc hl
+    ld (hl), b
+    ld de, TM_LINE - 1
+    add hl, de
+    inc c
+    ld (hl), c
+    inc hl
+    ld (hl), b
+    ret</code></pre></figure>
+<!--/src-->
+  <p class="step"><span>Checked in</span> JNEXT: every screen of the guide, the pause, help, the endings, abroad and typing a name, read one by one, and four random 1,500-key walks. Not yet in CSpect or on a real Next.</p>
+  <h3>Gotchas</h3>
+  <ul>
+    <li><b>A 4-bit tile's see-through test is its pixel value, not its colour:</b> any value but 0 is drawn, so you can't hide part of a letter in one ink and show it in another. That's why the headings' capitals have tiles of their own rather than sharing the body's.</li>
+    <li><b>Draw for the pixel you have:</b> at 80 columns a row is as tall as two columns are wide, so a one-row horizontal matches a two-column stem. Three-column stems and two-column counters gave the best weight; one-column counters smudged.</li>
+    <li><b>Check the pairs on real lines:</b> our C and G first differed by one row of pixels; the C now stays open for five rows.</li>
   </ul>
 </article>
 
