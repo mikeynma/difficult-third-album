@@ -26,7 +26,7 @@
   <div class="wrap">
     <a class="brand" href="../" aria-label="Difficult Third Album's page"><img src="../icon.png" width="24" height="36" alt=""><span>Difficult Third Album</span></a>
     <nav aria-label="Sections">
-      <a href="#text">Text</a><a href="#font">Lettering</a><a href="#lights">Lights</a><a href="#paintings">Paintings</a><a href="#licence">Licence</a><a href="../">The game</a>
+      <a href="#text">Text</a><a href="#font">Lettering</a><a href="#logo">Logo</a><a href="#lights">Lights</a><a href="#paintings">Paintings</a><a href="#licence">Licence</a><a href="../">The game</a>
     </nav>
   </div>
 </header>
@@ -35,7 +35,7 @@
 <section class="wrap made-top">
   <p class="eyebrow">How this was made</p>
   <h1 class="made-h1">Under the bonnet</h1>
-  <p class="sub">Five of the tricks in Difficult Third Album, for anyone writing for the ZX Spectrum Next: what each is for, how it works, the routine itself, and what it has been checked in. The code shown here is MIT licensed (<a href="#licence">below</a>): take it for your own games. The game itself, its art, music and text, stays all rights reserved.</p>
+  <p class="sub">Six of the tricks in Difficult Third Album, for anyone writing for the ZX Spectrum Next: what each is for, how it works, the routine itself, and what it has been checked in. The code shown here is MIT licensed (<a href="#licence">below</a>): take it for your own games. The game itself, its art, music and text, stays all rights reserved.</p>
   <p class="kit"><span>Checked in</span> Everything here runs in the JNEXT emulator, and the text has been through NextZXOS in MAME too. None of it has been seen on a real Next yet, and the lights not yet in CSpect: each article says what's still to check.</p>
 </section>
 
@@ -173,22 +173,22 @@
 </article>
 
 <article class="trick" id="font">
-  <h2>Gig-poster lettering, lit for nothing</h2>
-  <p class="step"><span>Wanted</span> Lettering of the game's own. Players said AI-made games all share the same typefaces, palette and style, and this one printed everything in a borrowed terminal font, yellow, grey and white on black. The game is nearly all reading, so long passages must stay easy on the eye, at 80 columns, where each letter is 8 tile pixels wide but each of those pixels is half as wide as it is tall.</p>
-  <p class="step"><span>The obvious way</span> Convert a free font. It would still be somebody else's letters, and a font made for square pixels looks thin and spidery at the tilemap's tall narrow ones.</p>
-  <p class="step"><span>What we did</span> Drew three faces for this game, by hand, on its own screens: a fanzine typewriter, a setlist in marker pen, and letterpress gig-poster type; the poster type was picked. Its letters are tall, heavy and condensed like wood type, with stems three tile pixels wide (one and a half of the painting's), which suits the narrow cells and reads well in long passages. Each letter is drawn in a text file, a dozen side by side, and a script turns the sheet into the game's glyph file.</p>
-  <figure class="pic"><a class="shot" href="shots/font-candidates.png" data-caption="The three candidates on the game's own screens, then the one picked with the look round it."><img src="shots/font-candidates.png" width="1890" height="1210" loading="lazy" alt="Five rows of the same three screens: the old font, a typewriter, a marker pen, a heavy poster type, and the poster type on a dark maroon page with orange-lit headings"></a><figcaption>Now, the three candidates, and the poster type with its look.</figcaption></figure>
-  <p><b>Then the letters are lit, for nothing.</b> The tilemap's tiles are four bits a pixel anyway, so instead of writing every inked pixel as 1, the build script writes 2 in a letter's top rows, 1 in the middle and 3 at its foot. Each ink's palette bank holds a pale, a middle and a dark shade, so every letter is lit from above, like a bulb over a page: no more memory and no more time than flat letters. Headings use the same trick with seven values, top to foot, for a split-fountain print (cream at the top through orange to brick red, as gig posters were inked). Their capitals are the same letters a row taller, in 52 tiles that were spare in the font's page. The menus' cursor, a tortoiseshell plectrum, is two tiles using values 5 to 7, the same in every bank.</p>
-  <figure class="pic"><a class="shot" href="shots/font-lit.png" data-caption="Three times as big: the split-fountain heading, the lit letters, the plectrum, the torn and taped edge."><img src="shots/font-lit.png" width="960" height="336" loading="lazy" alt="Close up: an orange-to-red heading, cream letters paler at the top, an orange plectrum, a torn pale paper edge with masking tape above"></a><figcaption>Close up: each row of a letter is its own palette entry.</figcaption></figure>
+  <h2>A font for reading at 80 columns, lit for nothing</h2>
+  <p class="step"><span>Wanted</span> Lettering of the game's own that stays easy on the eye over long passages. The game is nearly all reading, at 80 columns, where each letter is 8 tile pixels wide but each of those pixels is half as wide as it is tall.</p>
+  <p class="step"><span>What went wrong first</span> We drew three faces with a lot of character (a fanzine typewriter, a setlist in marker pen, heavy gig-poster type), picked the poster type, and a day of reading reviews in it was tiring. The trouble was the pixels as much as the style: a capital 11 rows tall and 7 pixels wide comes out three times as tall as it is wide, whatever you draw in it. The terminal font before it had the same fault.</p>
+  <p class="step"><span>What we did</span> Drew shorter letters. The small letters are 6 rows high and 6 pixels wide, the capitals 8 rows, in the same 16-row line, so the shapes open out and there is clear air between the lines. Upright strokes are two pixels wide and level ones a single row, which on these pixels is the same thickness. Every letter has at least one clear pixel after it, most have two. Then we judged it on whole screens of real prose beside the old ones, never on an alphabet.</p>
+  <figure class="pic"><a class="shot" href="shots/font-candidates.png" data-caption="The same three screens in the poster type, the terminal font and the three new faces. D was picked."><img src="shots/font-candidates.png" width="2060" height="1760" loading="lazy" alt="Five rows of the same three screens: tall poster type, a terminal font, an open sans, a small book serif, and a taller sans"></a><figcaption>The poster type, the terminal font, then the three new faces. D is the one in the game.</figcaption></figure>
+  <p><b>Then the letters are lit, for nothing.</b> The tilemap's tiles are four bits a pixel anyway, so instead of writing every inked pixel as 1, the build script writes 2 in a letter's top rows, 1 below and 3 in the tails under the line. Each ink's palette bank holds a pale, a middle and a dark shade, so every letter is lit from above, like a bulb over a page: no more memory and no more time than flat letters. Keep it gentle: our first version darkened the feet of the letters too, and small text lost its shape. Headings use the same trick with seven values, top to foot, for a split-fountain print (cream at the top through orange to brick red, as gig posters were inked). Their capitals are the same letters two rows taller, in 52 tiles that were spare in the font's page. The menus' cursor, a tortoiseshell plectrum, is two tiles using values 5 to 7, the same in every bank.</p>
+  <figure class="pic"><a class="shot" href="shots/font-lit.png" data-caption="Three times as big: the split-fountain heading, the lit letters, the plectrum, the torn and taped edge."><img src="shots/font-lit.png" width="960" height="504" loading="lazy" alt="Close up: an orange-to-red heading, cream letters paler at the top, an orange plectrum, a torn pale paper edge with masking tape above"></a><figcaption>Close up: each row of a letter is its own palette entry.</figcaption></figure>
 <!--src scripts/gfx.py "# A pattern pixel's value picks" "def read_glyphs"-->
 <figure class="code"><figcaption><code>scripts/gfx.py</code> <span># A pattern pixel&#x27;s value picks</span> <small>12 lines</small></figcaption><pre><code><span class="c"># A pattern pixel&#x27;s value picks its colour in the ink&#x27;s palette bank (src/text.asm, tm_inks): the</span>
-<span class="c"># letters lit from above, &#x27;#&#x27; 2 at the top (rows 0-5), 1 in the middle, 3 at the foot (rows 10 on);</span>
+<span class="c"># letters lit from above, &#x27;#&#x27; 2 at the top (rows 0-7), 1 below, 3 in the tails under the line (rows 12 on);</span>
 <span class="c"># &#x27;+&#x27; 4, half ink (a soft edge, a worn ribbon); the plectrum 5-7 (&#x27;o&#x27; body, &#x27;O&#x27; its light, &#x27;x&#x27; its</span>
 <span class="c"># dark); the headings&#x27; capitals 8-14 by row (a split-fountain print, top to foot) and &#x27;+&#x27; 15.</span>
 def body_value(ch, y):
     if ch == &quot;+&quot;:
         return 4
-    return 2 if y &lt;= 5 else 1 if y &lt;= 9 else 3
+    return 2 if y &lt;= 7 else 1 if y &lt;= 11 else 3
 HEAD_ROWS = [8, 8, 8, 9, 9, 10, 11, 12, 12, 13, 13, 14, 14, 14, 14, 14]
 def head_value(ch, y):
     return 15 if ch == &quot;+&quot; else HEAD_ROWS[y]
@@ -243,9 +243,79 @@ PICK = {&quot;o&quot;: 5, &quot;O&quot;: 6, &quot;x&quot;: 7}</code></pre></figu
   <h3>Gotchas</h3>
   <ul>
     <li><b>A 4-bit tile's see-through test is its pixel value, not its colour:</b> any value but 0 is drawn, so you can't hide part of a letter in one ink and show it in another. That's why the headings' capitals have tiles of their own rather than sharing the body's.</li>
-    <li><b>Draw for the pixel you have:</b> at 80 columns a row is as tall as two columns are wide, so a one-row horizontal matches a two-column stem. Three-column stems and two-column counters gave the best weight; one-column counters smudged.</li>
-    <li><b>Check the pairs on real lines:</b> our C and G first differed by one row of pixels; the C now stays open for five rows.</li>
+    <li><b>Draw for the pixel you have:</b> at 80 columns a row is as tall as two columns are wide, so a one-row horizontal matches a two-column stem. Heavier, three-column stems looked splendid in a heading and tired the eye in a paragraph.</li>
+    <li><b>Check the pairs on real lines:</b> a zero with a stroke through it turned 1,500 into 1,588, so ours is plain; and a U rounded over two rows read as a V.</li>
   </ul>
+</article>
+
+<article class="trick" id="logo">
+  <h2>A logo cut from lino, in Python</h2>
+  <p class="step"><span>Wanted</span> A logo from the band's own world, not a name set in a display font everybody has seen on a hundred posters.</p>
+  <p class="step"><span>What we did</span> Cut it. Each letter is a few straight knife cuts: a list of corners in a box one unit high, with the holes left standing. The script knocks every corner a few pixels out of true, turns each letter a hair, and takes it out of a slab of ink. The slab is sawn in three so the middle can be rolled up in orange, smooth noise at two sizes gives the thin places where the ink didn't take, and the torn paper under it is noise too. SECOND is scratched out in THIRD's ink.</p>
+  <figure class="pic"><a class="shot" href="shots/logo-candidates.jpg" data-caption="The old logo, then the four new ones, on the page, the share picture and the DVD case. The lino cut was picked, and SECOND moved into it from the scrawl."><img src="shots/logo-candidates.jpg" width="1175" height="1175" loading="lazy" alt="Five rows: stencil letters on tape, a marker-pen scrawl with SECOND crossed out, embossed label tape, a lino cut in maroon and orange, and a cassette"></a><figcaption>The old one and four candidates, each in its real places. The scrawl's joke moved into the lino cut.</figcaption></figure>
+<!--src docs/art/logo/logos.py "def lino():" "def stamp(text"-->
+<figure class="code long"><figcaption><code>docs/art/logo/logos.py</code> <span>def lino()</span> <small>60 lines</small></figcaption><pre><code>def lino():
+    &quot;&quot;&quot;C: a lino block cut by hand and printed: the ink is what was left standing, the letters what was gouged out.&quot;&quot;&quot;
+    r, rng = random.Random(3), np.random.default_rng(3)
+    W, H = 1500, 1200
+    m = Image.new(&quot;L&quot;, (W, H))
+    d = ImageDraw.Draw(m)
+    j = lambda v, a=5: v + r.uniform(-a, a)
+    d.polygon([(j(24), j(22)), (j(W * .4), j(14)), (W - 26, j(24)), (W - 18, j(H * .5)), (j(W - 28), H - 26), (j(W * .5), H - 16), (j(20), H - 24), (j(28), j(H * .4))], fill=255)
+    rows = [(&quot;DIFFICULT&quot;, 66, 280), (&quot;SECOND&quot;, 382, 142), (&quot;THIRD&quot;, 556, 306), (&quot;ALBUM&quot;, 888, 262)]
+    boxes = []
+    for text, y, h in rows:
+        gap = .10
+        total = sum(max(p[0] for p in CUT[c][0]) + gap for c in text) - gap
+        k = (W - 170) / total
+        k = min(k, h * (1.45 if text == &quot;SECOND&quot; else 1.18))
+        x = (W - total * k) / 2
+        if text == &quot;SECOND&quot;:
+            second = (x, y, x + total * k, y + h)
+        else:
+            boxes.append((x, y, x + total * k, y + h))
+        for c in text:
+            outer, holes = CUT[c]
+            dy, tw = r.uniform(-7, 7), r.uniform(-.018, .018)
+            f = lambda p: [(x + px * k + (py - .5) * tw * h + r.uniform(-3, 3), y + dy + py * h + r.uniform(-3, 3)) for px, py in p]
+            d.polygon(f(outer), fill=0)
+            for q in holes:
+                d.polygon(f(q), fill=255)
+            x += (max(p[0] for p in outer) + gap) * k
+    def gouge(x, y, a, l, w):
+        ca, sa = math.cos(a), math.sin(a)
+        d.polygon([(x, y), (x + ca * l * .3 - sa * w, y + sa * l * .3 + ca * w), (x + ca * l, y + sa * l), (x + ca * l * .3 + sa * w, y + sa * l * .3 - ca * w)], fill=0)
+    for (x0, y0, x1, y1) in boxes:                                                    <span class="c"># the gouge&#x27;s strays, raying off the words&#x27; ends</span>
+        for side in (0, 1):
+            room = (x0 - 40) if side == 0 else (W - 40 - x1)
+            if room &lt; 90:
+                continue
+            for _ in range(int(room / 5)):
+                y = r.uniform(y0 + 5, y1 - 5)
+                l = r.uniform(40, min(120, room * .7))
+                x = r.uniform(44, x0 - 30 - l) if side == 0 and x0 - 30 - l &gt; 44 else r.uniform(x1 + 25, W - 45 - l) if side else 44
+                gouge(x, y, (y - (y0 + y1) / 2) / 420 * (1 if side else -1), l, r.uniform(3, 6.5))
+    ink = np.asarray(m.filter(ImageFilter.GaussianBlur(1.3)), float)
+    n = noise(W, H, 3, rng) * .55 + noise(W, H, 28, rng) * .45                         <span class="c"># the ink&#x27;s thin places</span>
+    ink = np.where(n &lt; .17, ink * .2, ink)
+    col = np.empty((H, W, 3))                                                            <span class="c"># two inks: the block sawn in three,</span>
+    col[:] = (58, 12, 22)                                                              <span class="c"># THIRD&#x27;s piece rolled up in orange</span>
+    saw = lambda y, a: (y + a * np.arange(W) / W + np.interp(np.arange(W), np.arange(0, W + 60, 50), rng.random(len(np.arange(0, W + 60, 50)))) * 5)[None]
+    yy = np.arange(H)[:, None]
+    top, foot = saw(534, 9), saw(882, -9)
+    col[(yy &gt; top) &amp; (yy &lt; foot)] = (226, 84, 24)
+    for e in (top, foot):
+        ink = np.where(abs(yy - e) &lt; 4.5, 0, ink)
+    pg = paper(W + 70, H + 70, (242, 234, 214), 9, (&quot;t&quot;, &quot;b&quot;, &quot;l&quot;, &quot;r&quot;), 7)
+    pr = Image.fromarray(np.dstack([col, ink]).clip(0, 255).astype(&quot;uint8&quot;), &quot;RGBA&quot;)
+    pg.alpha_composite(pr, (35, 35))
+    x0, y0, x1, y1 = (v + 35 for v in second)                                            <span class="c"># SECOND scratched out, in THIRD&#x27;s orange</span>
+    mid = (y0 + y1) / 2
+    zig = [(x0 - 66, mid - 8), (x1 + 60, mid - 46), (x0 - 40, mid + 34), (x1 + 78, mid + 26)]
+    pg.alpha_composite(mask_img(marker(pg.size, [zig], 15, 12), (232, 88, 26)))
+    return shadow(pg.rotate(-1.4, Image.BICUBIC, expand=True), 9, 9)</code></pre></figure>
+<!--/src-->
+  <p class="step"><span>Gotcha</span> Shrink it to 100 pixels wide before you fall for it. The scratches had to be thin enough that SECOND can still be read under them.</p>
 </article>
 
 <article class="trick" id="lights">
@@ -686,7 +756,7 @@ SOFTWARE.</pre>
   <img src="../icon.png" width="16" height="24" alt="">
   <div>
     <p><a href="../">Difficult Third Album</a>, a game in development for the ZX Spectrum Next. Game design and code by mikeynma. Made with Claude. <a href="https://mikeynma.github.io/">More games for the Next</a>.</p>
-    <p class="small">The paintings are made with Google's Gemini (Nano Banana). Headings in Anton, the logo in Saira Stencil One and text in Geist, under the SIL Open Font License.</p>
+    <p class="small">The paintings are made with Google's Gemini (Nano Banana). Headings in Anton and text in Geist, under the SIL Open Font License.</p>
   </div>
 </footer>
 
