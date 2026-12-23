@@ -141,7 +141,7 @@
       <p>The whole game, free, on itch.io: the game itself and a music pack for each pair of genres. It's in development, so expect changes. Bugs and ideas go in the comments or the community on <a href="https://mikeynma.itch.io/difficult-third-album">its itch.io page</a>.</p>
       <p><b>What you need:</b> a ZX Spectrum Next with <b>2MB</b> of memory and the <b>Raspberry Pi accelerator</b> (an Accelerated Next). The Pi plays the songs. Without a Pi, the no-Pi build plays the whole game in silence.</p>
       <p><a class="btn" href="https://mikeynma.itch.io/difficult-third-album">Download on itch.io</a></p>
-      <p class="meta">Latest build: <!--v-->v465, 23 December 2026<!--/v-->.</p>
+      <p class="meta">Latest build: <!--v-->v467, 23 December 2026<!--/v-->.</p>
     </div>
     <ul class="files">
       <li><b>The game</b> <span class="size"><!--size:difficult-third-album.zip-->1.3 MB<!--/size--></span><br>Both builds: <code>dta.nex</code>, the full game for a 2MB Next with the Pi, and <code>dta-nopi.nex</code>, the same game played in silence for a 2MB Next without one (or CSpect). With the paintings, the faces, and the songs' catalogues. <a href="https://mikeynma.itch.io/difficult-third-album">itch.io</a></li>
@@ -193,7 +193,10 @@
         <li><b>A silent gig says why.</b> The game's download has the song titles but not the songs: they're in the music packs. Without the pack for your band's genre, the gig and the songs list now say so, instead of miming. If your songs vanished when you updated, your computer replaced the <code>dta</code> folder instead of merging it: copy the packs over again.</li>
         <li><b>A sound check:</b> <code>sndcheck.nex</code>, in the game's folder, lists the songs on your card, plays a plain tone and then a random song through the Raspberry Pi, and says where the sound stops if it does.</li>
         <li><b>The pub's bar is a sensible height.</b> It was built for giants; the band can now see over it.</li>
-        <li><b>Heard on a real Next.</b> A tester's Accelerated Next has played its first song. The first time you play each song it's copied to the Raspberry Pi, which took a couple of minutes there, so let it finish; the Pi keeps it for next time.</li>
+        <li><b>Heard on a real Next.</b> A tester's Accelerated Next has played its first songs, and a gig. The first time you play each song it's copied to the Raspberry Pi; the Pi keeps it for next time.</li>
+        <li><b>Quicker to the Pi, and it says how far it's got.</b> That first copy took a couple of minutes on a real Next. The game now looks for the fastest speed that works, and counts it up on the screen. It should be about 15 seconds: tell us what yours takes.</li>
+        <li><b>Don't type <code>.pisend -U</code>.</b> Earlier versions suggested it for a slow Pi. It rewrites the Pi's start-up settings, and the game may not find the Pi afterwards. Nothing on the Pi needs changing.</li>
+        <li><b>In time:</b> the band and the beat light now follow what you hear. They ran up to half a second ahead of the sound on a real Next.</li>
         <li><b>Fixed: the band was silent on a real Next.</b> The songs reached the Raspberry Pi, but its MP3 player was stopped before the first note. Copy the whole <code>dta</code> folder from the new game download over the old one; the music packs haven't changed. Thanks to our testers on real Nexts.</li>
       </ul>
     </article>
