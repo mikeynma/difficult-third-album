@@ -141,7 +141,7 @@
       <p>The whole game, free, on itch.io: the game itself and a music pack for each pair of genres. It's in development, so expect changes. Bugs and ideas go in the comments or the community on <a href="https://mikeynma.itch.io/difficult-third-album">its itch.io page</a>.</p>
       <p><b>What you need:</b> a ZX Spectrum Next with <b>2MB</b> of memory and the <b>Raspberry Pi accelerator</b> (an Accelerated Next). The Pi plays the songs. Without a Pi, the no-Pi build plays the whole game in silence.</p>
       <p><a class="btn" href="https://mikeynma.itch.io/difficult-third-album">Download on itch.io</a></p>
-      <p class="meta">Latest build: <!--v-->v455, 23 December 2026<!--/v-->.</p>
+      <p class="meta">Latest build: <!--v-->v463, 23 December 2026<!--/v-->.</p>
     </div>
     <ul class="files">
       <li><b>The game</b> <span class="size"><!--size:difficult-third-album.zip-->1.2 MB<!--/size--></span><br>Both builds: <code>dta.nex</code>, the full game for a 2MB Next with the Pi, and <code>dta-nopi.nex</code>, the same game played in silence for a 2MB Next without one (or CSpect). With the paintings, the faces, and the songs' catalogues. <a href="https://mikeynma.itch.io/difficult-third-album">itch.io</a></li>
@@ -153,7 +153,7 @@
       <li><b>Music: hip-hop</b> <span class="size"><!--size:difficult-third-album-music-hip-hop.zip-->128 MB<!--/size--></span> <a href="https://mikeynma.itch.io/difficult-third-album">itch.io</a></li>
     </ul>
     <ol class="steps">
-      <li><b>On the SD card:</b> copy the game's <code>dta</code> folder over, then unzip the music packs you want into the same place: each fills in <code>dta/MUSIC</code> for its genres (the files every pack shares are the same, so let it overwrite them). Pick the pack for the genre you'll play, or get them all.</li>
+      <li><b>On the SD card:</b> copy the game's <code>dta</code> folder over, then unzip the music packs you want into the same place: each fills in <code>dta/MUSIC</code> for its genres (the files every pack shares are the same, so let it overwrite them). Pick the pack for the genre you'll play, or get them all. <b>Merge, don't replace</b>, now and when you update: a Mac's Replace throws away the songs and saves already there.</li>
       <li><b>Start it:</b> open the <code>dta</code> folder in the Browser and pick <code>dta.nex</code>. The Pi can take a minute to wake up, so the game looks for it for up to a minute.</li>
       <li><b>No Pi?</b> Pick <code>dta-nopi.nex</code>: everything plays, in silence, and it needs no music pack. In CSpect, give it the folder as its SD card (<code>-mmc=</code>), 2MB, and <code>-esc</code>.</li>
       <li><b>Keys:</b> a number key picks a choice; <kbd>Q</kbd> <kbd>A</kbd> <kbd>O</kbd> <kbd>P</kbd> move and <kbd>SPACE</kbd> chooses. The <a href="guide/#keys">guide</a> has the rest.</li>
@@ -190,7 +190,11 @@
     <article>
       <header><time datetime="2026-12-23">23 December 2026</time><!--new--></header>
       <ul>
-        <li><b>Fixed: the band was silent on a real Next.</b> The songs reached the Raspberry Pi, but its MP3 player was stopped before the first note. Copy the whole <code>dta</code> folder from the new game download over the old one; the music packs haven't changed. Thanks to our testers on real Nexts: tell us what you hear.</li>
+        <li><b>A silent gig says why.</b> The game's download has the song titles but not the songs: they're in the music packs. Without the pack for your band's genre, the gig and the songs list now say so, instead of miming. If your songs vanished when you updated, your computer replaced the <code>dta</code> folder instead of merging it: copy the packs over again.</li>
+        <li><b>A sound check:</b> <code>sndcheck.nex</code>, in the game's folder, lists the songs on your card, plays a plain tone and then a random song through the Raspberry Pi, and says where the sound stops if it does.</li>
+        <li><b>The pub's bar is a sensible height.</b> It was built for giants; the band can now see over it.</li>
+        <li><b>Heard on a real Next.</b> A tester's Accelerated Next has played its first song. The first time you play each song it's copied to the Raspberry Pi, which took a couple of minutes there, so let it finish; the Pi keeps it for next time.</li>
+        <li><b>Fixed: the band was silent on a real Next.</b> The songs reached the Raspberry Pi, but its MP3 player was stopped before the first note. Copy the whole <code>dta</code> folder from the new game download over the old one; the music packs haven't changed. Thanks to our testers on real Nexts.</li>
       </ul>
     </article>
     <article>
