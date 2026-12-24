@@ -141,7 +141,7 @@
       <p>The whole game, free, on itch.io: the game itself and a music pack for each pair of genres. It's in development, so expect changes. Bugs and ideas go in the comments or the community on <a href="https://mikeynma.itch.io/difficult-third-album">its itch.io page</a>.</p>
       <p><b>What you need:</b> a ZX Spectrum Next with <b>2MB</b> of memory and the <b>Raspberry Pi accelerator</b> (an Accelerated Next). The Pi plays the songs. Without a Pi, the no-Pi build plays the whole game in silence.</p>
       <p><a class="btn" href="https://mikeynma.itch.io/difficult-third-album">Download on itch.io</a></p>
-      <p class="meta">Latest build: <!--v-->v467, 23 December 2026<!--/v-->.</p>
+      <p class="meta">Latest build: <!--v-->v474, 24 December 2026<!--/v-->.</p>
     </div>
     <ul class="files">
       <li><b>The game</b> <span class="size"><!--size:difficult-third-album.zip-->1.3 MB<!--/size--></span><br>Both builds: <code>dta.nex</code>, the full game for a 2MB Next with the Pi, and <code>dta-nopi.nex</code>, the same game played in silence for a 2MB Next without one (or CSpect). With the paintings, the faces, and the songs' catalogues. <a href="https://mikeynma.itch.io/difficult-third-album">itch.io</a></li>
@@ -188,7 +188,16 @@
   <h2>What's new</h2>
   <div class="log card">
     <article>
-      <header><time datetime="2026-12-23">23 December 2026</time><!--new--></header>
+      <header><time datetime="2026-12-24">24 December 2026</time><!--new--></header>
+      <ul>
+        <li><b>Fewer lost pieces on the way to the Pi.</b> On a real Next, about one piece of a song in five was arriving damaged and going again. The game now asks the Raspberry Pi to say when it's busy, so the Next can wait for it. We can't test that part without a real Next: if it doesn't work on yours, the game goes back to sending the old way by itself.</li>
+        <li><b>The sound check says more.</b> After its song, <code>sndcheck.nex</code> shows how many pieces had to go again, and the Pi's own count of what it lost. If songs are slow to arrive, a photo of that screen tells us most.</li>
+        <li><b>A better neighbour.</b> The game now leaves the Pi at its normal speed whenever it has nothing to send. Before, resetting the Next in the middle of a game could leave the Pi at a speed other programs couldn't find, until you switched off and on.</li>
+        <li><b>The count never goes backwards.</b> The percentage while a song is copied used to drop when a piece went again; now it waits.</li>
+      </ul>
+    </article>
+    <article>
+      <header><time datetime="2026-12-23">23 December 2026</time></header>
       <ul>
         <li><b>A silent gig says why.</b> The game's download has the song titles but not the songs: they're in the music packs. Without the pack for your band's genre, the gig and the songs list now say so, instead of miming. If your songs vanished when you updated, your computer replaced the <code>dta</code> folder instead of merging it: copy the packs over again.</li>
         <li><b>A sound check:</b> <code>sndcheck.nex</code>, in the game's folder, lists the songs on your card, plays a plain tone and then a random song through the Raspberry Pi, and says where the sound stops if it does.</li>
