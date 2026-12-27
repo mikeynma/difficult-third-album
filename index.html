@@ -141,7 +141,7 @@
       <p>The whole game, free, on itch.io: the game itself and a music pack for each pair of genres. It's in development, so expect changes. Bugs and ideas go in the comments or the community on <a href="https://mikeynma.itch.io/difficult-third-album">its itch.io page</a>.</p>
       <p><b>What you need:</b> a ZX Spectrum Next with <b>2MB</b> of memory and the <b>Raspberry Pi accelerator</b> (an Accelerated Next). The Pi plays the songs. Without a Pi, the no-Pi build plays the whole game in silence.</p>
       <p><a class="btn" href="https://mikeynma.itch.io/difficult-third-album">Download on itch.io</a></p>
-      <p class="meta">Latest build: <!--v-->v481, 27 December 2026<!--/v-->.</p>
+      <p class="meta">Latest build: <!--v-->v485, 27 December 2026<!--/v-->.</p>
     </div>
     <ul class="files">
       <li><b>The game</b> <span class="size"><!--size:difficult-third-album.zip-->1.3 MB<!--/size--></span><br>Both builds: <code>dta.nex</code>, the full game for a 2MB Next with the Pi, and <code>dta-nopi.nex</code>, the same game played in silence for a 2MB Next without one (or CSpect). With the paintings, the faces, and the songs' catalogues. <a href="https://mikeynma.itch.io/difficult-third-album">itch.io</a></li>
@@ -190,6 +190,7 @@
     <article>
       <header><time datetime="2026-12-27">27 December 2026</time><!--new--></header>
       <ul>
+        <li><b>The title has music.</b> The Raspberry Pi plays the game's own theme on the title, and your genre's version of it once you've picked one. It's already in every music pack, so there's nothing new to download but the game. The first time, it starts once it's been copied to the Pi. Tested on the Pi's own software, not yet on a real Next: does it play on yours?</li>
         <li><b>Another game's music no longer hides the Raspberry Pi.</b> If a game left its own music playing on the Pi, even through a reset, ours couldn't find the Pi until you switched the Next off and on. It now asks that player to stop and carries on. Tested on the Pi's own software, not yet on a real Next: tell us if yours still can't find it.</li>
         <li><b>"Please wait" when you have to.</b> The first time a song plays, it's copied to the Pi. The line that says so is now gold and starts with "Please wait!", and quitting says it's stopping the music.</li>
         <li><b>A quicker start.</b> The way of sending songs we tried on 24 December didn't work on a real Next, so it's switched off, which saves a few seconds. The old way does the job: over seven million bytes, a real Next lost four, and the game notices and sends those pieces again.</li>
