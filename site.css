@@ -155,7 +155,9 @@ code { font: 0.85em ui-monospace, monospace; background: var(--bg); border: 1px 
 .card.wide.guide { padding: 28px 36px; }
 .guide h2 { margin-top: 4px; }
 .download { grid-template-columns: 1fr 1fr; }
-.download .steps { grid-column: 1 / -1; }
+.download .howto { grid-column: 1 / -1; color: var(--muted); font-size: 0.93rem; }
+.download .howto h3, .download .howto b { color: var(--fg); }
+.download .howto .steps { font-size: inherit; padding-left: 28px; margin: 14px 0; }
 .files { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font-size: 0.93rem; color: var(--muted); }
 .files li { padding: 10px 14px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); }
 .files b { color: var(--fg); }
